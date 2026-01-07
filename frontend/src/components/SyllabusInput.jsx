@@ -39,8 +39,8 @@ const SyllabusInput = ({
   }, []);
 
   return (
-    <div className="w-full max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md">
-      <form onSubmit={handleSubmit} className="space-y-6">
+    <div className="w-full max-w-2xl mx-auto p-4 sm:p-6 bg-white rounded-lg shadow-md">
+      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
         <div className="space-y-2">
           <label 
             htmlFor="syllabus" 
@@ -58,7 +58,7 @@ const SyllabusInput = ({
             className={`
               w-full px-3 py-2 border rounded-md shadow-sm resize-vertical
               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
-              transition-colors duration-200
+              transition-colors duration-200 text-sm sm:text-base
               ${showSyllabusError 
                 ? 'border-red-300 bg-red-50' 
                 : 'border-gray-300 hover:border-gray-400'
@@ -106,7 +106,7 @@ const SyllabusInput = ({
             onChange={handleExamDateChange}
             min={minDate}
             className={`
-              w-full px-3 py-2 border rounded-md shadow-sm
+              w-full px-3 py-2 border rounded-md shadow-sm text-sm sm:text-base
               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
               transition-colors duration-200
               ${showExamDateError 
@@ -141,15 +141,16 @@ const SyllabusInput = ({
           )}
         </div>
 
-        <div className="pt-4">
+        <div className="pt-2 sm:pt-4">
           <button
             type="submit"
             disabled={!isFormValidState || isLoading}
             className={`
-              w-full py-3 px-4 rounded-md font-medium text-white
+              w-full py-3 px-4 rounded-md font-medium text-white text-sm sm:text-base
               transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2
+              touch-manipulation
               ${isFormValidState && !isLoading
-                ? 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500 cursor-pointer transform hover:scale-[1.02]'
+                ? 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500 cursor-pointer transform hover:scale-[1.02] active:scale-[0.98]'
                 : 'bg-gray-400 cursor-not-allowed'
               }
             `}

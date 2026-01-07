@@ -43,7 +43,7 @@ const PlanPage = () => {
           <div className="mt-4 text-center">
             <button
               onClick={() => navigate('/')}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg transition-colors duration-200"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 sm:px-6 rounded-lg transition-colors duration-200 text-sm sm:text-base touch-manipulation"
             >
               Go to Home
             </button>
@@ -55,7 +55,7 @@ const PlanPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto py-8">
+      <div className="container mx-auto py-4 sm:py-8 px-4 sm:px-0">
         <RevisionPlan onNavigateToFocus={handleNavigateToFocus} />
       </div>
     </div>

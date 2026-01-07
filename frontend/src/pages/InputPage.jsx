@@ -46,19 +46,19 @@ const InputPage = () => {
   }, [clearError]);
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 py-4 sm:py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        <div className="text-center mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
             AI Study Planner
           </h1>
-          <p className="text-lg text-gray-600">
+          <p className="text-base sm:text-lg text-gray-600">
             Create your personalized revision schedule with AI assistance
           </p>
         </div>
 
         {error && (
-          <div className="mb-6">
+          <div className="mb-4 sm:mb-6">
             <ErrorMessage 
               message={error}
               type="error"
@@ -78,12 +78,12 @@ const InputPage = () => {
           />
         </div>
 
-        <div className="mt-8 text-center">
-          <div className="bg-blue-50 rounded-lg p-6">
-            <h2 className="text-lg font-semibold text-blue-900 mb-3">
+        <div className="mt-6 sm:mt-8 text-center">
+          <div className="bg-blue-50 rounded-lg p-4 sm:p-6">
+            <h2 className="text-base sm:text-lg font-semibold text-blue-900 mb-3">
               How it works
             </h2>
-            <div className="grid md:grid-cols-3 gap-4 text-sm text-blue-800">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm text-blue-800">
               <div className="flex flex-col items-center">
                 <div className="w-8 h-8 bg-blue-200 rounded-full flex items-center justify-center mb-2">
                   <span className="font-bold">1</span>

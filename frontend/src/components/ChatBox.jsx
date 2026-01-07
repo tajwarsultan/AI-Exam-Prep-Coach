@@ -53,20 +53,21 @@ const ChatBox = ({ currentTopic }) => {
   ];
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-4">
+    <div className="bg-white rounded-lg shadow-md p-4 sm:p-6">
+      <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-4">
         AI Topic Explanation
       </h3>
       
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+      <div className="flex flex-col gap-2 sm:gap-3 mb-4 sm:mb-6">
         {explanationButtons.map(({ type, label, description }) => (
           <button
             key={type}
             onClick={() => handleExplanation(type)}
             disabled={isLoading || !currentTopic}
-            className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 
+            className="w-full px-3 sm:px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 
                      disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors
-                     focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                     focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+                     touch-manipulation active:scale-95 text-sm sm:text-base"
             title={description}
           >
             {label}
@@ -76,15 +77,15 @@ const ChatBox = ({ currentTopic }) => {
 
       {currentTopic && (
         <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-          <p className="text-sm text-gray-600">Current Topic:</p>
-          <p className="font-medium text-gray-800">{currentTopic}</p>
+          <p className="text-xs sm:text-sm text-gray-600">Current Topic:</p>
+          <p className="font-medium text-gray-800 text-sm sm:text-base break-words">{currentTopic}</p>
         </div>
       )}
 
       {isLoading && (
-        <div className="flex flex-col items-center justify-center py-8">
+        <div className="flex flex-col items-center justify-center py-6 sm:py-8">
           <Loader size="lg" />
-          <p className="mt-3 text-gray-600">Getting explanation...</p>
+          <p className="mt-3 text-gray-600 text-sm sm:text-base">Getting explanation...</p>
         </div>
       )}
 
@@ -98,10 +99,10 @@ const ChatBox = ({ currentTopic }) => {
       )}
 
       {explanation && !isLoading && !error && (
-        <div className="bg-gray-50 rounded-lg p-4">
-          <h4 className="font-medium text-gray-800 mb-2">Explanation:</h4>
+        <div className="bg-gray-50 rounded-lg p-3 sm:p-4">
+          <h4 className="font-medium text-gray-800 mb-2 text-sm sm:text-base">Explanation:</h4>
           <div className="prose prose-sm max-w-none">
-            <p className="text-gray-700 whitespace-pre-wrap leading-relaxed">
+            <p className="text-gray-700 whitespace-pre-wrap leading-relaxed text-sm sm:text-base">
               {explanation}
             </p>
           </div>
@@ -109,10 +110,10 @@ const ChatBox = ({ currentTopic }) => {
       )}
 
       {!explanation && !isLoading && !error && (
-        <div className="text-center py-8 text-gray-500">
-          <p>Click one of the buttons above to get an AI explanation for the current topic.</p>
+        <div className="text-center py-6 sm:py-8 text-gray-500">
+          <p className="text-sm sm:text-base">Click one of the buttons above to get an AI explanation for the current topic.</p>
           {!currentTopic && (
-            <p className="mt-2 text-sm">No topic is currently selected.</p>
+            <p className="mt-2 text-xs sm:text-sm">No topic is currently selected.</p>
           )}
         </div>
       )}

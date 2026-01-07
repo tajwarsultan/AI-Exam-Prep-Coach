@@ -32,16 +32,16 @@ const FocusPage = () => {
 
   if (!revisionPlan || revisionPlan.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <div className="min-h-screen bg-gray-50 py-4 sm:py-8 px-4">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-white rounded-lg shadow-md p-6 text-center">
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">No Revision Plan Found</h2>
-            <p className="text-gray-600 mb-6">
+          <div className="bg-white rounded-lg shadow-md p-4 sm:p-6 text-center">
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4">No Revision Plan Found</h2>
+            <p className="text-sm sm:text-base text-gray-600 mb-6">
               Please create a revision plan first to see today's focus.
             </p>
             <button
               onClick={() => navigate('/')}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="px-4 sm:px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm sm:text-base touch-manipulation"
             >
               Create Revision Plan
             </button>
@@ -52,12 +52,12 @@ const FocusPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="max-w-4xl mx-auto space-y-8">
+    <div className="min-h-screen bg-gray-50 py-4 sm:py-8 px-4">
+      <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
         <div className="flex justify-between items-center">
           <button
             onClick={handleNavigateBack}
-            className="text-blue-600 hover:text-blue-700 font-medium flex items-center gap-2"
+            className="text-blue-600 hover:text-blue-700 font-medium flex items-center gap-2 text-sm sm:text-base touch-manipulation"
           >
             ← Back to Plan
           </button>

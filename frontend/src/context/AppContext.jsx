@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { createContext, useCallback, useContext, useState } from 'react';
+import { createContext, useCallback, useState } from 'react';
 
 const initialState = {
   syllabus: '',
@@ -12,14 +12,6 @@ const initialState = {
 };
 
 const AppContext = createContext(null);
-
-export const useAppContext = () => {
-  const context = useContext(AppContext);
-  if (!context) {
-    throw new Error('useAppContext must be used within an AppProvider');
-  }
-  return context;
-};
 
 const AppProvider = ({ children }) => {
   const [state, setState] = useState(initialState);
@@ -122,4 +114,4 @@ AppProvider.propTypes = {
   children: PropTypes.node.isRequired,
 };
 
-export { AppContext, AppProvider };
+export default AppProvider;

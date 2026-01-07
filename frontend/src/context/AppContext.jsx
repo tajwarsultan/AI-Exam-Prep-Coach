@@ -1,17 +1,6 @@
 import PropTypes from 'prop-types';
-import { createContext, useCallback, useState } from 'react';
-
-const initialState = {
-  syllabus: '',
-  examDate: '',
-  revisionPlan: [],
-  currentTopic: null,
-  explanation: '',
-  isLoading: false,
-  error: null,
-};
-
-const AppContext = createContext(null);
+import { useCallback, useState } from 'react';
+import { AppContext, initialState } from '../hooks/useAppContext';
 
 const AppProvider = ({ children }) => {
   const [state, setState] = useState(initialState);

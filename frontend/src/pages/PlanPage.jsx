@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import ErrorMessage from '../components/ErrorMessage';
 import Loader from '../components/Loader';
 import RevisionPlan from '../components/RevisionPlan';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext } from '../hooks/useAppContext';
 
 const PlanPage = () => {
   const { state, actions } = useAppContext();

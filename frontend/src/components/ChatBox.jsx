@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { useCallback } from 'react';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext } from '../hooks/useAppContext';
 import { explainTopic } from '../utils/api';
 import ErrorMessage from './ErrorMessage';
 import Loader from './Loader';

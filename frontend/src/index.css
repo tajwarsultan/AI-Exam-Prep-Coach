@@ -2,49 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Mobile-first responsive design improvements */
-@layer base {
-  html {
-    /* Prevent horizontal scrolling on mobile */
-    overflow-x: hidden;
-  }
-  
-  body {
-    /* Improve text rendering on mobile */
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    /* Prevent horizontal scrolling */
-    overflow-x: hidden;
-  }
-  
-  /* Improve touch targets for mobile */
-  button, 
-  [role="button"], 
-  input[type="submit"], 
-  input[type="button"] {
-    /* Ensure minimum touch target size */
-    min-height: 44px;
-    min-width: 44px;
-  }
-  
-  /* Improve form inputs on mobile */
-  input, 
-  textarea, 
-  select {
-    /* Prevent zoom on iOS when focusing inputs */
-    font-size: 16px;
-  }
-  
-  @media (max-width: 640px) {
-    input, 
-    textarea, 
-    select {
-      font-size: 16px;
-    }
-  }
-}
-
-/* Custom utilities for mobile optimization */
 @layer utilities {
   .touch-manipulation {
     touch-action: manipulation;
@@ -61,5 +18,73 @@
   
   .safe-area-inset-bottom {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .animate-fadeIn {
+    animation: fadeIn 0.5s ease-in-out;
+  }
+
+  .animate-slideIn {
+    animation: slideIn 0.4s ease-out;
+  }
+
+  .animation-delay-2000 {
+    animation-delay: 2s;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@layer base {
+  html {
+    overflow-x: hidden;
+  }
+  
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  
+  button, 
+  [role="button"], 
+  input[type="submit"], 
+  input[type="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  input, 
+  textarea, 
+  select {
+    font-size: 16px;
+  }
+  
+  @media (max-width: 640px) {
+    input, 
+    textarea, 
+    select {
+      font-size: 16px;
+    }
   }
 }

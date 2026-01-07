@@ -1,6 +1,6 @@
 import { Navigate, Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 import './App.css';
-import { AppProvider } from './context/AppContext';
+import AppProvider from './context/AppContext';
 import FocusPage from './pages/FocusPage';
 import InputPage from './pages/InputPage';
 import PlanPage from './pages/PlanPage';

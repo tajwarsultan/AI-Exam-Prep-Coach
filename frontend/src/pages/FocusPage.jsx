@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ChatBox from '../components/ChatBox';
 import TodaysFocus from '../components/TodaysFocus';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext } from '../hooks/useAppContext';
 import { selectTopic } from '../utils/topicSelection';
 
 const FocusPage = () => {

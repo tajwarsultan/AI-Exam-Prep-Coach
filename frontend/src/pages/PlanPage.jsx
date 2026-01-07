@@ -1,8 +1,3 @@
-/**
- * PlanPage - displays the revision plan page
- * Integrates RevisionPlan component and handles navigation to Today's Focus
- * Handles empty plan state gracefully with proper error handling
- */
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ErrorMessage from '../components/ErrorMessage';
@@ -15,20 +10,14 @@ const PlanPage = () => {
   const navigate = useNavigate();
   const { revisionPlan, isLoading, error } = state;
 
-  // Handle navigation to Today's Focus
   const handleNavigateToFocus = () => {
     navigate('/focus');
   };
 
-  // Check if user has a revision plan, redirect to input if not
   useEffect(() => {
-    // Only redirect if we're not loading and there's no plan and no error
     if (!isLoading && (!revisionPlan || revisionPlan.length === 0) && !error) {
-      // Clear any existing error state
       actions.clearError();
-      // Set a helpful message for the user
       actions.setError('No revision plan found. Please create one first.');
-      // Redirect to input page after a short delay to show the message
       const timer = setTimeout(() => {
         navigate('/');
       }, 2000);
@@ -36,7 +25,7 @@ const PlanPage = () => {
     }
   }, [revisionPlan, isLoading, error, navigate, actions]);
 
-  // Show loading state
+ 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -45,7 +34,7 @@ const PlanPage = () => {
     );
   }
 
-  // Show error state
+  
   if (error) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">

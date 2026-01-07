@@ -2,16 +2,6 @@ import PropTypes from 'prop-types';
 import { useCallback, useMemo } from 'react';
 import { isFormValid, validateExamDate, validateSyllabus } from '../utils/validation';
 
-/**
- * SyllabusInput component - handles syllabus and exam date input with validation
- * @param {Object} props
- * @param {string} props.syllabus - Current syllabus content
- * @param {string} props.examDate - Current exam date (YYYY-MM-DD format)
- * @param {function} props.onSyllabusChange - Callback for syllabus changes
- * @param {function} props.onExamDateChange - Callback for exam date changes
- * @param {function} props.onSubmit - Callback for form submission
- * @param {boolean} props.isLoading - Loading state for submit button
- */
 const SyllabusInput = ({
   syllabus,
   examDate,
@@ -20,16 +10,13 @@ const SyllabusInput = ({
   onSubmit,
   isLoading = false,
 }) => {
-  // Validation states
   const isSyllabusValid = useMemo(() => validateSyllabus(syllabus), [syllabus]);
   const isExamDateValid = useMemo(() => validateExamDate(examDate), [examDate]);
   const isFormValidState = useMemo(() => isFormValid(syllabus, examDate), [syllabus, examDate]);
 
-  // Show validation errors only after user has interacted with fields
   const showSyllabusError = syllabus.length > 0 && !isSyllabusValid;
   const showExamDateError = examDate.length > 0 && !isExamDateValid;
 
-  // Handle form submission
   const handleSubmit = useCallback((e) => {
     e.preventDefault();
     if (isFormValidState && !isLoading) {
@@ -37,17 +24,14 @@ const SyllabusInput = ({
     }
   }, [isFormValidState, isLoading, onSubmit]);
 
-  // Handle textarea change
   const handleSyllabusChange = useCallback((e) => {
     onSyllabusChange(e.target.value);
   }, [onSyllabusChange]);
 
-  // Handle date input change
   const handleExamDateChange = useCallback((e) => {
     onExamDateChange(e.target.value);
   }, [onExamDateChange]);
 
-  // Get minimum date (tomorrow) for date picker
   const minDate = useMemo(() => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -57,7 +41,6 @@ const SyllabusInput = ({
   return (
     <div className="w-full max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md">
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Syllabus Input Section */}
         <div className="space-y-2">
           <label 
             htmlFor="syllabus" 
@@ -108,7 +91,6 @@ const SyllabusInput = ({
           )}
         </div>
 
-        {/* Exam Date Input Section */}
         <div className="space-y-2">
           <label 
             htmlFor="examDate" 
@@ -159,7 +141,6 @@ const SyllabusInput = ({
           )}
         </div>
 
-        {/* Submit Button */}
         <div className="pt-4">
           <button
             type="submit"

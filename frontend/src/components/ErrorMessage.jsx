@@ -1,4 +1,3 @@
-// ErrorMessage component - displays error messages
 const ErrorMessage = ({ 
   message, 
   type = 'error', 

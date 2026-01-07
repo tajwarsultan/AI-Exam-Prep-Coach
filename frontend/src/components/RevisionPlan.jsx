@@ -1,8 +1,3 @@
-/**
- * RevisionPlan component - displays the AI-generated revision plan
- * Renders the revision plan as cards showing day number, topic name, and estimated duration
- * Provides navigation to Today's Focus page
- */
 import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
@@ -20,7 +15,6 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
     }
   };
 
-  // Handle empty plan state gracefully
   if (!revisionPlan || revisionPlan.length === 0) {
     return (
       <div className="max-w-4xl mx-auto p-4">
@@ -42,7 +36,6 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
 
   return (
     <div className="max-w-4xl mx-auto p-4">
-      {/* Header */}
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-800 mb-2">Your Revision Plan</h1>
         <p className="text-gray-600">
@@ -50,7 +43,6 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
         </p>
       </div>
 
-      {/* Revision Plan Cards */}
       <div className="space-y-4 mb-8">
         {revisionPlan.map((item, index) => (
           <div
@@ -58,7 +50,6 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
             className="bg-white rounded-lg shadow-md border border-gray-200 p-6 hover:shadow-lg transition-shadow duration-200"
           >
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              {/* Day and Topic Info */}
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
                   <div className="bg-blue-100 text-blue-800 font-bold text-sm px-3 py-1 rounded-full">
@@ -85,7 +76,6 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
                 </div>
               </div>
 
-              {/* Progress Indicator (for visual appeal) */}
               <div className="flex items-center">
                 <div className="w-8 h-8 rounded-full border-2 border-gray-300 flex items-center justify-center">
                   <div className="w-3 h-3 rounded-full bg-gray-300"></div>
@@ -96,7 +86,6 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
         ))}
       </div>
 
-      {/* Navigation to Today's Focus */}
       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 text-center">
         <h3 className="text-xl font-semibold text-gray-800 mb-2">Ready to Start Studying?</h3>
         <p className="text-gray-600 mb-4">

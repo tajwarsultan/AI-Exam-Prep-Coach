@@ -5,72 +5,42 @@ import SyllabusInput from '../components/SyllabusInput';
 import { useAppContext } from '../context/AppContext';
 import { generatePlan } from '../utils/api';
 
-/**
- * InputPage - Main input page for syllabus and exam date
- * Handles form submission, API calls, loading states, and navigation
- */
 const InputPage = () => {
   const navigate = useNavigate();
   const { state, actions } = useAppContext();
   const { syllabus, examDate, isLoading, error } = state;
   const { setSyllabus, setExamDate, setLoading, setError, setRevisionPlan, clearError } = actions;
 
-  /**
-   * Handle syllabus content changes
-   * @param {string} value - New syllabus content
-   */
   const handleSyllabusChange = useCallback((value) => {
     setSyllabus(value);
-    // Clear any existing errors when user starts typing
     if (error) {
       clearError();
     }
   }, [setSyllabus, error, clearError]);
 
-  /**
-   * Handle exam date changes
-   * @param {string} value - New exam date
-   */
   const handleExamDateChange = useCallback((value) => {
     setExamDate(value);
-    // Clear any existing errors when user changes date
     if (error) {
       clearError();
     }
   }, [setExamDate, error, clearError]);
 
-  /**
-   * Handle form submission - generate revision plan and navigate on success
-   */
   const handleSubmit = useCallback(async () => {
     try {
-      // Clear any existing errors
       clearError();
-      
-      // Set loading state
       setLoading(true);
 
-      // Call API to generate plan
       const response = await generatePlan(syllabus, examDate);
-
-      // Store the revision plan in global state
       setRevisionPlan(response.data.plan);
-
-      // Navigate to plan page on success
       navigate('/plan');
 
     } catch (err) {
-      // Handle API errors
       setError(err.message || 'Failed to generate revision plan. Please try again.');
     } finally {
-      // Always clear loading state
       setLoading(false);
     }
   }, [syllabus, examDate, setLoading, setError, setRevisionPlan, clearError, navigate]);
 
-  /**
-   * Handle error dismissal
-   */
   const handleErrorDismiss = useCallback(() => {
     clearError();
   }, [clearError]);
@@ -78,7 +48,6 @@ const InputPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
-        {/* Page Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
             AI Study Planner
@@ -88,7 +57,6 @@ const InputPage = () => {
           </p>
         </div>
 
-        {/* Error Message */}
         {error && (
           <div className="mb-6">
             <ErrorMessage 
@@ -99,7 +67,6 @@ const InputPage = () => {
           </div>
         )}
 
-        {/* Main Input Form */}
         <div className="bg-white rounded-lg shadow-sm">
           <SyllabusInput
             syllabus={syllabus}
@@ -111,7 +78,6 @@ const InputPage = () => {
           />
         </div>
 
-        {/* Instructions */}
         <div className="mt-8 text-center">
           <div className="bg-blue-50 rounded-lg p-6">
             <h2 className="text-lg font-semibold text-blue-900 mb-3">

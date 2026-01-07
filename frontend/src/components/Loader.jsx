@@ -1,4 +1,3 @@
-// Loader component - reusable loading spinner
 const Loader = ({ size = 'md', className = '' }) => {
   const sizeClasses = {
     sm: 'w-4 h-4',

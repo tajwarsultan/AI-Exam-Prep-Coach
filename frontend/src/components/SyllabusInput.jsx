@@ -102,7 +102,7 @@ const SyllabusInput = ({
               className={`
                 w-full px-4 py-3 border-2 rounded-xl shadow-sm text-sm sm:text-base
                 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500
-                transition-all duration-300 bg-white/70 backdrop-blur-sm
+                transition-all duration-300 bg-white/70 backdrop-blur-sm cursor-pointer
                 ${showExamDateError 
                   ? 'border-red-300 bg-red-50/70' 
                   : 'border-gray-200 hover:border-gray-300'
@@ -111,8 +111,9 @@ const SyllabusInput = ({
               disabled={isLoading}
               aria-describedby={showExamDateError ? "examDate-error" : undefined}
               aria-invalid={showExamDateError}
+              onClick={(e) => e.target.showPicker && e.target.showPicker()}
             />
-            <div className="absolute top-1/2 right-3 transform -translate-y-1/2">
+            <div className="absolute top-1/2 right-3 transform -translate-y-1/2 pointer-events-none">
               <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>

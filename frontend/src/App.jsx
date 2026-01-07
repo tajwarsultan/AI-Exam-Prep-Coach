@@ -1,18 +1,23 @@
-import './App.css'
+import { Navigate, Route, BrowserRouter as Router, Routes } from 'react-router-dom';
+import './App.css';
+import { AppProvider } from './context/AppContext';
+import FocusPage from './pages/FocusPage';
+import InputPage from './pages/InputPage';
+import PlanPage from './pages/PlanPage';
 
 function App() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-center text-gray-800 mb-8">
-          AI Study Planner
-        </h1>
-        <p className="text-center text-gray-600">
-          Project structure initialized. Components will be implemented in subsequent tasks.
-        </p>
-      </div>
-    </div>
-  )
+    <AppProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<InputPage />} /> 
+          <Route path="/plan" element={<PlanPage />} />  
+          <Route path="/focus" element={<FocusPage />} />    
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Router>
+    </AppProvider>
+  );
 }
 
-export default App
+export default App;

@@ -37,7 +37,7 @@ An intelligent study companion that creates personalized revision plans and prov
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-username/AI-Exam-Prep-Coach.git
+   git clone [https://github.com/your-username/AI-Exam-Prep-Coach.git](https://github.com/ShubhanginiSharma627/AI-Exam-Prep-Coach.git)
    cd AI-Exam-Prep-Coach
    ```
 

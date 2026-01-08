@@ -131,6 +131,25 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
             </div>
           </div>
         )}
+
+        {/* Call to Action - Moved to top */}
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-center text-white shadow-xl mb-8">
+          <div className="max-w-2xl mx-auto">
+            <div className="text-4xl mb-3">🚀</div>
+            <h3 className="text-xl font-bold mb-2">Ready to Start Your Journey?</h3>
+            <p className="text-blue-100 mb-4 text-base">
+              Jump into today's focus and begin your path to exam success with AI-powered guidance
+            </p>
+            <button
+              onClick={handleNavigateToFocus}
+              className="bg-white text-blue-600 font-bold py-3 px-6 rounded-xl hover:bg-gray-100 
+                       transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 
+                       active:scale-95 text-base"
+            >
+              Start Today's Focus →
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Study Steps */}
@@ -286,25 +305,6 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
             </ul>
           </div>
         )}
-      </div>
-
-      {/* Call to Action */}
-      <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 text-center text-white shadow-xl">
-        <div className="max-w-2xl mx-auto">
-          <div className="text-5xl mb-4">🚀</div>
-          <h3 className="text-2xl font-bold mb-3">Ready to Start Your Journey?</h3>
-          <p className="text-blue-100 mb-6 text-lg">
-            Jump into today's focus and begin your path to exam success with AI-powered guidance
-          </p>
-          <button
-            onClick={handleNavigateToFocus}
-            className="bg-white text-blue-600 font-bold py-4 px-8 rounded-xl hover:bg-gray-100 
-                     transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 
-                     active:scale-95 text-lg"
-          >
-            Start Today's Focus →
-          </button>
-        </div>
       </div>
     </div>
   );

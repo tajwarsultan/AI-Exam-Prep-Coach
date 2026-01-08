@@ -93,46 +93,55 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
                 <h3 className="text-base font-semibold text-blue-800">Study Timeline</h3>
               </div>
               
-              {/* Compact timeline display */}
-              <div className="flex flex-wrap gap-2">
-                {timeline.split('|').map((phase, index) => {
-                  const trimmedPhase = phase.trim();
-                  if (!trimmedPhase) return null;
-                  
-                  // Try to extract date range and topic
-                  const parts = trimmedPhase.split(':');
-                  const dateRange = parts[0]?.trim();
-                  const topic = parts[1]?.trim();
-                  
+
+              {(() => {
+               
+                const phases = timeline.split('|').map(phase => phase.trim()).filter(Boolean);
+                const hasStructuredPhases = phases.length > 1 && phases.some(phase => phase.includes(':'));
+                
+                if (hasStructuredPhases) {
+                 
                   return (
-                    <div key={index} className="inline-flex items-center gap-2 bg-white/70 rounded-md px-3 py-1.5 text-xs">
-                      <span className="w-4 h-4 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs font-medium">
-                        {index + 1}
-                      </span>
-                      <div className="text-blue-700">
-                        {dateRange && topic ? (
-                          <>
-                            <span className="font-medium">{dateRange}</span>
-                            <span className="text-blue-600 ml-1">• {topic}</span>
-                          </>
-                        ) : (
-                          <span>{trimmedPhase}</span>
-                        )}
-                      </div>
+                    <div className="flex flex-wrap gap-2">
+                      {phases.map((phase, index) => {
+                        const parts = phase.split(':');
+                        const dateRange = parts[0]?.trim();
+                        const topic = parts[1]?.trim();
+                        
+                        return (
+                          <div key={index} className="inline-flex items-center gap-2 bg-white/70 rounded-md px-3 py-1.5 text-xs">
+                            <span className="w-4 h-4 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs font-medium">
+                              {index + 1}
+                            </span>
+                            <div className="text-blue-700">
+                              {dateRange && topic ? (
+                                <>
+                                  <span className="font-medium">{dateRange}</span>
+                                  <span className="text-blue-600 ml-1">• {topic}</span>
+                                </>
+                              ) : (
+                                <span>{phase}</span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   );
-                }).filter(Boolean)}
-                
-                {/* Fallback: if parsing fails, show original timeline in compact form */}
-                {timeline.split('|').length <= 1 && (
-                  <div className="text-sm text-blue-700 leading-relaxed">{timeline}</div>
-                )}
-              </div>
+                } else {
+                 
+                  return (
+                    <div className="text-sm text-blue-700 leading-relaxed bg-white/60 rounded-lg p-3">
+                      {timeline}
+                    </div>
+                  );
+                }
+              })()}
             </div>
           </div>
         )}
 
-        {/* Call to Action - Moved to top */}
+        
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-center text-white shadow-xl mb-8">
           <div className="max-w-2xl mx-auto">
             <div className="text-4xl mb-3">🚀</div>
@@ -260,9 +269,9 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
         ))}
       </div>
 
-      {/* Resources and Study Tips Grid */}
+      
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        {/* Resources Section */}
+       
         {resources && resources.length > 0 && (
           <div className="bg-white rounded-xl shadow-lg border border-gray-100 p-6">
             <div className="flex items-center gap-3 mb-4">

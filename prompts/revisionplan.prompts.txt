@@ -69,7 +69,7 @@ Return a JSON object with EXACTLY these keys:
     }
   ],
 
-  "timeline": "Brief overview of the complete plan timeline from start date to exam date",
+  "timeline": "Study schedule overview - can be either: (1) Simple description: 'Brief single-sentence overview of the complete study schedule' OR (2) Structured phases: 'Phase1: Description | Phase2: Description | Phase3: Description' - use structured format for complex multi-week plans, simple format for shorter plans",
 
   "resources": [
     "Recommended textbook or resource 1",
@@ -107,11 +107,18 @@ Step types to include:
 ────────────────────────────
 TIMELINE GUIDELINES
 ────────────────────────────
-- Calculate total days available until exam
-- Distribute topics logically across time
-- Include regular revision cycles
-- Reserve last 3-5 days for final revision
-- Account for weekends and breaks
+Timeline can be in two formats:
+
+**Simple Format** (for shorter plans, 1-2 weeks):
+- Single clear sentence describing the study period
+- Example: "2-week intensive plan from Jan 15-29, covering core concepts and final revision"
+
+**Structured Format** (for longer plans, 3+ weeks):
+- Separate phases with | delimiter
+- Each phase: "DateRange: Description"
+- Example: "Jan 9-12: Foundations | Jan 13-16: Process Models | Jan 17-21: Project Management | Jan 22-26: Development & Quality | Jan 27-29: Final Revision"
+
+Choose format based on plan complexity and duration.
 
 ────────────────────────────
 RESOURCES GUIDELINES

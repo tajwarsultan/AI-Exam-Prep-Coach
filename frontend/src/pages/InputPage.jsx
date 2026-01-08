@@ -9,7 +9,7 @@ const InputPage = () => {
   const navigate = useNavigate();
   const { state, actions } = useAppContext();
   const { syllabus, examDate, isLoading, error } = state;
-  const { setSyllabus, setExamDate, setLoading, setError, setRevisionPlan, clearError } = actions;
+  const { setSyllabus, setExamDate, setLoading, setError, setRevisionPlan, setTimeline, setResources, setStudyTips, setOriginalPlan, clearError } = actions;
 
   const handleSyllabusChange = useCallback((value) => {
     setSyllabus(value);
@@ -32,6 +32,13 @@ const InputPage = () => {
 
       const response = await generatePlan(syllabus, examDate);
       setRevisionPlan(response.data.plan);
+      setTimeline(response.data.timeline);
+      setResources(response.data.resources);
+      setStudyTips(response.data.study_tips);
+      
+      // Set original plan for adaptive scheduling
+      setOriginalPlan(response.data.plan);
+      
       navigate('/plan');
 
     } catch (err) {
@@ -39,7 +46,7 @@ const InputPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [syllabus, examDate, setLoading, setError, setRevisionPlan, clearError, navigate]);
+  }, [syllabus, examDate, setLoading, setError, setRevisionPlan, setTimeline, setResources, setStudyTips, setOriginalPlan, clearError, navigate]);
 
   const handleErrorDismiss = useCallback(() => {
     clearError();

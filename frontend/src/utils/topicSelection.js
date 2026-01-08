@@ -4,21 +4,10 @@ export const getCurrentTopic = (revisionPlan, currentDate = new Date()) => {
     return null;
   }
 
-  const today = new Date(currentDate);
-  today.setHours(0, 0, 0, 0);
-  
-  const matchingTopic = revisionPlan.find(item => {
-    if (!item.date) {
-      return false;
-    }
-    
-    const itemDate = new Date(item.date);
-    itemDate.setHours(0, 0, 0, 0);
-    
-    return itemDate.getTime() === today.getTime();
-  });
-
-  return matchingTopic || null;
+  // For the new structure, we'll return the first incomplete step
+  // Since the new API doesn't include dates, we'll use a simple approach
+  const pendingTopic = revisionPlan.find(item => !item.completed);
+  return pendingTopic || null;
 };
 
 export const getFirstPendingTopic = (revisionPlan) => {
@@ -26,10 +15,7 @@ export const getFirstPendingTopic = (revisionPlan) => {
     return null;
   }
 
-  const pendingTopic = revisionPlan.find(item => {
-    return !item.completed;
-  });
-
+  const pendingTopic = revisionPlan.find(item => !item.completed);
   return pendingTopic || null;
 };
 
@@ -38,27 +24,25 @@ export const selectTopic = (revisionPlan, currentDate = new Date()) => {
     return null;
   }
 
-  const currentTopic = getCurrentTopic(revisionPlan, currentDate);
-  if (currentTopic) {
-    return currentTopic;
-  }
-
+  // For the new structure, return the first incomplete step
   const pendingTopic = getFirstPendingTopic(revisionPlan);
-  return pendingTopic;
+  if (pendingTopic) {
+    // Transform to expected format for TodaysFocus component
+    return {
+      topic: pendingTopic.title,
+      description: pendingTopic.description,
+      estimatedDuration: `${pendingTopic.duration_days} day${pendingTopic.duration_days > 1 ? 's' : ''}`,
+      deliverables: pendingTopic.deliverables || [],
+      completed: pendingTopic.completed || false
+    };
+  }
+  
+  return null;
 };
 
 export const isTopicForToday = (topic, currentDate = new Date()) => {
-  if (!topic || !topic.date) {
-    return false;
-  }
-
-  const today = new Date(currentDate);
-  today.setHours(0, 0, 0, 0);
-  
-  const topicDate = new Date(topic.date);
-  topicDate.setHours(0, 0, 0, 0);
-  
-  return topicDate.getTime() === today.getTime();
+  // For the new structure, we'll consider the first incomplete topic as "for today"
+  return topic && !topic.completed;
 };
 
 export const getPendingTopics = (revisionPlan) => {

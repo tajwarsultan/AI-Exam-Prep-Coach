@@ -1,49 +1,43 @@
-const axios = require('axios');
+const OpenAI = require('openai');
+const fs = require('fs');
+const path = require('path');
 
 const endpoint = process.env.AZURE_OPENAI_ENDPOINT;
 const apiKey = process.env.AZURE_OPENAI_KEY;
 const deployment = process.env.AZURE_OPENAI_DEPLOYMENT;
-const apiVersion = process.env.AZURE_OPENAI_API_VERSION || '2023-10-01';
 
 if (!endpoint || !apiKey || !deployment) {
   console.warn('AZURE_OPENAI_* env vars are not fully configured. Please set AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_KEY and AZURE_OPENAI_DEPLOYMENT');
 }
 
-const client = axios.create({
+const client = new OpenAI({
   baseURL: endpoint,
-  timeout: 20000,
-  headers: {
-    'Content-Type': 'application/json',
-    'api-key': apiKey,
-  },
+  apiKey: apiKey
 });
 
-async function callChatCompletion(messages, options = {}) {
-  const url = `/openai/deployments/${deployment}/chat/completions?api-version=${apiVersion}`;
-  const payload = {
-    messages,
-    max_tokens: options.maxTokens || 800,
-    temperature: typeof options.temperature === 'number' ? options.temperature : 0.2,
-    top_p: 0.95,
-    n: 1,
-  };
+// Function to read prompt files
+function readPromptFile(filename) {
+  try {
+    const promptPath = path.join(__dirname, '../../../prompts', filename);
+    const content = fs.readFileSync(promptPath, 'utf8');
+    return content;
+  } catch (error) {
+    console.error(`Error reading prompt file ${filename}:`, error.message);
+    return null;
+  }
+}
 
-  // basic retry with exponential backoff
-  let attempts = 0;
-  const maxAttempts = 4;
-  while (attempts < maxAttempts) {
-    try {
-      const r = await client.post(url, payload);
-      return r.data;
-    } catch (err) {
-      attempts++;
-      const status = err.response?.status;
-      // non retryable
-      if (status && status < 500) throw err;
-      if (attempts >= maxAttempts) throw err;
-      // exponential backoff
-      await new Promise((r) => setTimeout(r, Math.pow(2, attempts) * 250));
-    }
+async function callChatCompletion(messages, options = {}) {
+  try {
+    const completion = await client.chat.completions.create({
+      messages,
+      model: deployment,
+    });
+
+    return completion;
+  } catch (error) {
+    console.error('OpenAI API Error:', error);
+    throw error;
   }
 }
 
@@ -66,54 +60,79 @@ function safeParseJson(text) {
 }
 
 async function generatePlan({ topic, audience, length, constraints }) {
+  const systemPrompt = readPromptFile('revisionplan.prompts.txt');
+  
+  if (!systemPrompt) {
+    throw new Error('Could not load revision plan prompt file');
+  }
+
   const system = {
     role: 'system',
-    content:
-      'You are an expert study planner for students preparing for exams. Produce a JSON object only with the structure specified. If you cannot, return JSON with an `error` key.',
+    content: systemPrompt,
   };
 
   const user = {
     role: 'user',
-    content: `Create an adaptive revision plan for the topic: "${topic}". Audience: ${audience}. Length: ${length}. Constraints: ${constraints}. Return JSON with keys: steps (array of {title, description, duration_days, deliverables}), timeline (summary), resources (list), and study_tips. Prioritize spaced repetition and active recall. Keep responses concise.`,
+    content: `Create an adaptive revision plan for the topic: "${topic}". Audience: ${audience}. Length: ${length}. Constraints: ${constraints}. Return JSON with keys: steps (array of {title, description, duration_days, deliverables}), timeline (summary), resources (list), and study_tips. Prioritize spaced repetition and active recall. Keep responses structured and actionable.`,
   };
 
-  const raw = await callChatCompletion([system, user], { maxTokens: 800, temperature: 0.2 });
+  const raw = await callChatCompletion([system, user], { maxTokens: 1200, temperature: 0.2 });
 
-  const text = raw?.choices?.[0]?.message?.content || raw?.choices?.[0]?.text || '';
+  const text = raw?.choices?.[0]?.message?.content || '';
   const parsed = safeParseJson(text);
   if (parsed) return parsed;
   return { text }; // fallback
 }
 
-async function explainTopic({ topic, audience, depth }) {
+async function explainTopic({ topic, audience, type }) {
+  const systemPrompt = readPromptFile('explanation.prompts.txt');
+  
+  if (!systemPrompt) {
+    throw new Error('Could not load explanation prompt file');
+  }
+
   const system = {
     role: 'system',
-    content: 'You are an expert teacher who adapts explanations to student needs, using different pedagogical approaches each time (analogy, step-by-step, visuals). Produce JSON only.',
+    content: systemPrompt,
   };
+  
   const user = {
     role: 'user',
-    content: `Explain the topic "${topic}" for a ${audience} audience. Depth: ${depth}. Return JSON with keys: summary (string), key_concepts (array), examples (array), techniques (array of study techniques), and a short quiz (array of Q/A). Keep it JSON and vary style each request.`,
+    content: `Explain the topic "${topic}" for a ${audience} audience. Type: ${type}. Return JSON with keys: summary (string), key_concepts (array), examples (array), techniques (array of study techniques), and quiz (array of Q/A objects). Adapt content based on the type parameter.`,
   };
 
-  const raw = await callChatCompletion([system, user], { maxTokens: 800, temperature: 0.6 });
-  const text = raw?.choices?.[0]?.message?.content || raw?.choices?.[0]?.text || '';
+  const raw = await callChatCompletion([system, user], { maxTokens: 1000, temperature: 0.6 });
+  const text = raw?.choices?.[0]?.message?.content || '';
   const parsed = safeParseJson(text);
   if (parsed) return parsed;
   return { text };
 }
 
 async function explainTopicWithContext({ topic, audience, contextText, variation = 'different' }) {
+  const basePrompt = readPromptFile('explanation.prompts.txt');
+  
+  if (!basePrompt) {
+    throw new Error('Could not load explanation prompt file');
+  }
+
   const system = {
     role: 'system',
-    content: 'You are an adaptive tutor. Use the syllabus context when relevant, and vary the explanation style each time.',
+    content: `${basePrompt}
+
+ADDITIONAL CONTEXT:
+You have been provided with syllabus context. Use this context when relevant to enhance your explanation, but don't force it if not applicable.
+
+VARIATION INSTRUCTION:
+${variation} - Vary your explanation style and approach.`,
   };
+  
   const user = {
     role: 'user',
-    content: `Explain topic "${topic}" for ${audience}. Use the following syllabus context when helpful:\n\n${(contextText || '').slice(0, 3000)}\n\nReturn JSON with summary, key_concepts, examples, techniques, and a short quiz. Vary approach: ${variation}.`,
+    content: `Explain topic "${topic}" for ${audience}. Use the following syllabus context when helpful:\n\n${(contextText || '').slice(0, 3000)}\n\nReturn JSON with summary, key_concepts, examples, techniques, and quiz. Vary approach: ${variation}.`,
   };
 
   const raw = await callChatCompletion([system, user], { maxTokens: 900, temperature: 0.7 });
-  const text = raw?.choices?.[0]?.message?.content || raw?.choices?.[0]?.text || '';
+  const text = raw?.choices?.[0]?.message?.content || '';
   const parsed = safeParseJson(text);
   if (parsed) return parsed;
   return { text };
@@ -127,7 +146,7 @@ async function getTodaysFocus({ syllabusText, examDate, date }) {
   };
 
   const raw = await callChatCompletion([system, user], { maxTokens: 800, temperature: 0.2 });
-  const text = raw?.choices?.[0]?.message?.content || raw?.choices?.[0]?.text || '';
+  const text = raw?.choices?.[0]?.message?.content || '';
   const parsed = safeParseJson(text);
   if (parsed) return parsed;
   return { text };
@@ -138,13 +157,6 @@ module.exports = {
   explainTopic,
   explainTopicWithContext,
   getTodaysFocus,
-  // exported for testing
-  safeParseJson,
-};
-
-module.exports = {
-  generatePlan,
-  explainTopic,
   // exported for testing
   safeParseJson,
 };

@@ -4,10 +4,18 @@ const initialState = {
   syllabus: '',
   examDate: '',
   revisionPlan: [],
+  timeline: '',
+  resources: [],
+  studyTips: [],
   currentTopic: null,
   explanation: '',
   isLoading: false,
   error: null,
+  // Adaptive scheduling state
+  originalPlan: [],
+  planStartDate: null,
+  isAdaptiveMode: false,
+  showAdaptivePrompt: false,
 };
 
 const AppContext = createContext(null);

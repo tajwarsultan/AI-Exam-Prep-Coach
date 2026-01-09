@@ -133,17 +133,19 @@ Step types to include:
 ────────────────────────────
 TIMELINE GUIDELINES
 ────────────────────────────
-Create a structured timeline with phases:
+Create a structured timeline with phases - THIS IS MANDATORY:
 
 **Timeline Structure:**
-- Divide study plan into logical phases (2-4 phases typically)
-- Each phase should have: name, duration, description, weeks, topics
+- ALWAYS divide study plan into logical phases (2-4 phases typically)
+- Each phase MUST have: name, duration, description, weeks, topics
 - Phase names should be descriptive (e.g., "Foundation", "Practice", "Mastery", "Final Review")
 - Duration should specify day ranges (e.g., "Days 1-7", "Days 8-14")
 - Topics should list the main subjects covered in that phase
 - Include total duration summary and overview
 
-**Example Structure:**
+**CRITICAL: The timeline field MUST be a structured object, never plain text**
+
+**Required Structure:**
 ```json
 {
   "phases": [

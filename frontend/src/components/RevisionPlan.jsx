@@ -21,7 +21,7 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
     }
   }, [revisionPlan, planStartDate, examDate, isAdaptiveMode, showAdaptivePrompt, setShowAdaptivePrompt]);
 
-  console.log("revision",revisionPlan);
+  console.log("revision",state);
   const handleNavigateToFocus = () => {
     if (onNavigateToFocus) {
       onNavigateToFocus();
@@ -147,7 +147,41 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-center text-white shadow-xl mb-8">
           <div className="max-w-2xl mx-auto">
             {(() => {
-              const pendingTopic = revisionPlan.find(step => !step.completed);
+            
+              const getTodaysTopic = () => {
+                if (!planStartDate || !revisionPlan.length) {
+                  return revisionPlan.find(step => !step.completed);
+                }
+                
+                const startDate = new Date(planStartDate);
+                const today = new Date();
+                const daysDiff = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+                
+                // If we haven't started yet (future start date)
+                if (daysDiff < 0) {
+                  return revisionPlan[0];
+                }
+                
+                // Calculate which step should be active today
+                let currentDay = 0;
+                
+                for (let i = 0; i < revisionPlan.length; i++) {
+                  const step = revisionPlan[i];
+                  const stepEndDay = currentDay + step.duration_days - 1;
+                  
+                  // If today falls within this step's duration
+                  if (daysDiff >= currentDay && daysDiff <= stepEndDay) {
+                    return step; // Return the scheduled step regardless of completion
+                  }
+                  
+                  currentDay += step.duration_days;
+                }
+                
+                // If we're past all planned days, return first incomplete
+                return revisionPlan.find(step => !step.completed) || revisionPlan[revisionPlan.length - 1];
+              };
+              
+              const todaysTopic = getTodaysTopic();
               const allCompleted = revisionPlan.every(step => step.completed);
               
               if (allCompleted) {
@@ -168,27 +202,51 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
                     </button>
                   </>
                 );
-              } else if (pendingTopic) {
-                return (
-                  <>
-                    <div className="text-4xl mb-3">🚀</div>
-                    <h3 className="text-xl font-bold mb-2">Ready to Start Your Journey?</h3>
-                    <p className="text-blue-100 mb-2 text-base">
-                      Jump into today's focus and begin your path to exam success with AI-powered guidance
-                    </p>
-                    <p className="text-blue-200 mb-4 text-sm">
-                      Next up: {pendingTopic.title}
-                    </p>
-                    <button
-                      onClick={handleNavigateToFocus}
-                      className="bg-white text-blue-600 font-bold py-3 px-6 rounded-xl hover:bg-gray-100 
-                               transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 
-                               active:scale-95 text-base"
-                    >
-                      Start Today's Focus →
-                    </button>
-                  </>
-                );
+              } else if (todaysTopic) {
+                // Check if today's topic is completed
+                if (todaysTopic.completed) {
+                  return (
+                    <>
+                      <div className="text-4xl mb-3">✅</div>
+                      <h3 className="text-xl font-bold mb-2">Today's Goal Completed!</h3>
+                      <p className="text-blue-100 mb-2 text-base">
+                        Great job! You've successfully completed today's study session.
+                      </p>
+                      <p className="text-blue-200 mb-4 text-sm">
+                        Completed: {todaysTopic.title}
+                      </p>
+                      <button
+                        onClick={handleNavigateToFocus}
+                        className="bg-white text-blue-600 font-bold py-3 px-6 rounded-xl hover:bg-gray-100 
+                                 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 
+                                 active:scale-95 text-base"
+                      >
+                        Review Progress →
+                      </button>
+                    </>
+                  );
+                } else {
+                  return (
+                    <>
+                      <div className="text-4xl mb-3">🚀</div>
+                      <h3 className="text-xl font-bold mb-2">Ready to Start Your Journey?</h3>
+                      <p className="text-blue-100 mb-2 text-base">
+                        Jump into today's focus and begin your path to exam success with AI-powered guidance
+                      </p>
+                      <p className="text-blue-200 mb-4 text-sm">
+                        Today's focus: {todaysTopic.title}
+                      </p>
+                      <button
+                        onClick={handleNavigateToFocus}
+                        className="bg-white text-blue-600 font-bold py-3 px-6 rounded-xl hover:bg-gray-100 
+                                 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 
+                                 active:scale-95 text-base"
+                      >
+                        Start Today's Focus →
+                      </button>
+                    </>
+                  );
+                }
               } else {
                 return (
                   <>

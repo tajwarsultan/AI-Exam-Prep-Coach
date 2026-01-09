@@ -1,10 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const TodaysFocus = ({ currentTopic, onMarkDone }) => {
   const [isMarkedDone, setIsMarkedDone] = useState(false);
   const [checkedDeliverables, setCheckedDeliverables] = useState({});
 
+  // Initialize completion state based on currentTopic.completed
+  useEffect(() => {
+    if (currentTopic?.completed) {
+      setIsMarkedDone(true);
+      // Mark all deliverables as checked if topic is completed
+      if (currentTopic.deliverables) {
+        const allChecked = {};
+        currentTopic.deliverables.forEach((_, index) => {
+          allChecked[index] = true;
+        });
+        setCheckedDeliverables(allChecked);
+      }
+    } else {
+      setIsMarkedDone(false);
+      setCheckedDeliverables({});
+    }
+  }, [currentTopic]);
+
   const handleDeliverableCheck = (index) => {
+    // Don't allow changes if topic is already completed
+    if (currentTopic?.completed) return;
+    
     setCheckedDeliverables(prev => ({
       ...prev,
       [index]: !prev[index]
@@ -12,6 +33,9 @@ const TodaysFocus = ({ currentTopic, onMarkDone }) => {
   };
 
   const handleMarkDone = () => {
+    // Don't allow marking as done if already completed
+    if (currentTopic?.completed) return;
+    
     setIsMarkedDone(true);
     if (onMarkDone) {
       onMarkDone();
@@ -95,7 +119,12 @@ const TodaysFocus = ({ currentTopic, onMarkDone }) => {
                 <div key={idx} className="flex items-start gap-3 p-3 bg-green-50 rounded-lg border border-green-100">
                   <button
                     onClick={() => handleDeliverableCheck(idx)}
-                    className="min-w-4 min-h-4 rounded border-2 border-green-300 flex items-center justify-center mt-1  hover:border-green-400  "
+                    disabled={currentTopic?.completed}
+                    className={`min-w-4 min-h-4 rounded border-2 flex items-center justify-center mt-1 transition-colors ${
+                      currentTopic?.completed 
+                        ? 'border-green-400 bg-green-100 cursor-not-allowed' 
+                        : 'border-green-300 hover:border-green-400'
+                    }`}
                   >
                     {checkedDeliverables[idx] ? (
                       <svg className="w-2.5 h-2.5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -118,19 +147,19 @@ const TodaysFocus = ({ currentTopic, onMarkDone }) => {
         <div className="text-center">
           <button
             onClick={handleMarkDone}
-            disabled={isMarkedDone}
+            disabled={isMarkedDone || currentTopic?.completed}
             className={`px-8 py-4 rounded-xl font-bold transition-all duration-200 text-lg shadow-lg transform hover:scale-105 active:scale-95 ${
-              isMarkedDone
+              isMarkedDone || currentTopic?.completed
                 ? 'bg-green-500 text-white cursor-not-allowed shadow-green-200'
                 : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700 shadow-blue-200'
             }`}
           >
-            {isMarkedDone ? (
+            {isMarkedDone || currentTopic?.completed ? (
               <span className="flex items-center gap-2">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                Completed!
+                {currentTopic?.completed ? 'Already Completed!' : 'Completed!'}
               </span>
             ) : (
               'Mark as Complete'
@@ -138,11 +167,16 @@ const TodaysFocus = ({ currentTopic, onMarkDone }) => {
           </button>
         </div>
 
-        {isMarkedDone && (
+        {(isMarkedDone || currentTopic?.completed) && (
           <div className="mt-6 p-4 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl text-center">
             <div className="text-4xl mb-2">🎉</div>
             <p className="text-green-800 font-bold text-lg mb-1">Excellent Work!</p>
-            <p className="text-green-700">You've successfully completed today's study session.</p>
+            <p className="text-green-700">
+              {currentTopic?.completed 
+                ? "This study session was completed earlier." 
+                : "You've successfully completed today's study session."
+              }
+            </p>
           </div>
         )}
       </div>

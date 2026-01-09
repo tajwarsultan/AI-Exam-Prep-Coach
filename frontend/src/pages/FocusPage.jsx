@@ -18,9 +18,9 @@ const FocusPage = () => {
       return;
     }
 
-    const selectedTopic = selectTopic(revisionPlan);
+    const selectedTopic = selectTopic(revisionPlan, planStartDate);
     setCurrentTopic(selectedTopic);
-  }, [revisionPlan, setCurrentTopic, navigate]);
+  }, [revisionPlan, planStartDate, setCurrentTopic, navigate]);
 
   const handleMarkDone = () => {
     if (currentTopic) {
@@ -45,7 +45,7 @@ const FocusPage = () => {
           }
           
           // Select the next topic
-          const nextTopic = selectTopic(updatedPlan);
+          const nextTopic = selectTopic(updatedPlan, planStartDate);
           setCurrentTopic(nextTopic);
         }, 100);
       }

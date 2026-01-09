@@ -10,13 +10,6 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
   const navigate = useNavigate();
   const { revisionPlan, timeline, resources, studyTips, planStartDate, examDate, isAdaptiveMode, showAdaptivePrompt } = state;
   const { setShowAdaptivePrompt } = actions;
-  
-  // Force re-render when revisionPlan changes
-  const [, forceUpdate] = useState({});
-  
-  useEffect(() => {
-    forceUpdate({});
-  }, [revisionPlan]);
 
   // Check if adaptive scheduling should be shown
   useEffect(() => {
@@ -28,6 +21,7 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
     }
   }, [revisionPlan, planStartDate, examDate, isAdaptiveMode, showAdaptivePrompt, setShowAdaptivePrompt]);
 
+  console.log("revision",revisionPlan);
   const handleNavigateToFocus = () => {
     if (onNavigateToFocus) {
       onNavigateToFocus();
@@ -153,23 +147,8 @@ const RevisionPlan = ({ onNavigateToFocus }) => {
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-center text-white shadow-xl mb-8">
           <div className="max-w-2xl mx-auto">
             {(() => {
-              // Debug: Log the current state
-              console.log('Banner Debug - RevisionPlan state:', {
-                revisionPlan: revisionPlan.map(step => ({ 
-                  title: step.title, 
-                  completed: step.completed 
-                })),
-                totalSteps: revisionPlan.length
-              });
-              
               const pendingTopic = revisionPlan.find(step => !step.completed);
               const allCompleted = revisionPlan.every(step => step.completed);
-              
-              console.log('Banner Debug - Logic results:', {
-                pendingTopicTitle: pendingTopic?.title,
-                allCompleted,
-                pendingTopicExists: !!pendingTopic
-              });
               
               if (allCompleted) {
                 return (

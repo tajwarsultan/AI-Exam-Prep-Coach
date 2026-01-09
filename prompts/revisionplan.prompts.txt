@@ -69,7 +69,33 @@ Return a JSON object with EXACTLY these keys:
     }
   ],
 
-  "timeline": "Study schedule overview - can be either: (1) Simple description: 'Brief single-sentence overview of the complete study schedule' OR (2) Structured phases: 'Phase1: Description | Phase2: Description | Phase3: Description' - use structured format for complex multi-week plans, simple format for shorter plans",
+  "timeline": {
+    "phases": [
+      {
+        "name": "Phase 1: Foundation",
+        "duration": "Days 1-7",
+        "description": "Core concepts and fundamentals",
+        "weeks": ["Week 1"],
+        "topics": ["Topic 1", "Topic 2"]
+      },
+      {
+        "name": "Phase 2: Application", 
+        "duration": "Days 8-14",
+        "description": "Practice and implementation",
+        "weeks": ["Week 2"],
+        "topics": ["Topic 3", "Topic 4"]
+      },
+      {
+        "name": "Phase 3: Mastery",
+        "duration": "Days 15-21", 
+        "description": "Advanced topics and revision",
+        "weeks": ["Week 3"],
+        "topics": ["Topic 5", "Final Review"]
+      }
+    ],
+    "total_duration": "21 days from start to exam date",
+    "overview": "Structured 3-phase approach covering foundation, application, and mastery"
+  },
 
   "resources": [
     "Recommended textbook or resource 1",
@@ -107,18 +133,39 @@ Step types to include:
 ────────────────────────────
 TIMELINE GUIDELINES
 ────────────────────────────
-Timeline can be in two formats:
+Create a structured timeline with phases:
 
-**Simple Format** (for shorter plans, 1-2 weeks):
-- Single clear sentence describing the study period
-- Example: "2-week intensive plan from Jan 15-29, covering core concepts and final revision"
+**Timeline Structure:**
+- Divide study plan into logical phases (2-4 phases typically)
+- Each phase should have: name, duration, description, weeks, topics
+- Phase names should be descriptive (e.g., "Foundation", "Practice", "Mastery", "Final Review")
+- Duration should specify day ranges (e.g., "Days 1-7", "Days 8-14")
+- Topics should list the main subjects covered in that phase
+- Include total duration summary and overview
 
-**Structured Format** (for longer plans, 3+ weeks):
-- Separate phases with | delimiter
-- Each phase: "DateRange: Description"
-- Example: "Jan 9-12: Foundations | Jan 13-16: Process Models | Jan 17-21: Project Management | Jan 22-26: Development & Quality | Jan 27-29: Final Revision"
-
-Choose format based on plan complexity and duration.
+**Example Structure:**
+```json
+{
+  "phases": [
+    {
+      "name": "Phase 1: Foundation Building",
+      "duration": "Days 1-8", 
+      "description": "Core concepts and basic understanding",
+      "weeks": ["Week 1", "Week 2 (partial)"],
+      "topics": ["Basic Concepts", "Fundamentals", "Core Theory"]
+    },
+    {
+      "name": "Phase 2: Practice & Application",
+      "duration": "Days 9-16",
+      "description": "Problem solving and practical application", 
+      "weeks": ["Week 2 (partial)", "Week 3"],
+      "topics": ["Problem Solving", "Case Studies", "Applications"]
+    }
+  ],
+  "total_duration": "21 days comprehensive study plan",
+  "overview": "Structured approach from basics to advanced application"
+}
+```
 
 ────────────────────────────
 RESOURCES GUIDELINES

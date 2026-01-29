@@ -25,37 +25,39 @@ const PlanPage = () => {
     }
   }, [revisionPlan, isLoading, error, navigate, actions]);
 
- 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <Loader />
       </div>
     );
   }
 
-  
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full">
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <div className="max-w-md w-full glass-card p-8 text-center">
           <ErrorMessage message={error} />
-          <div className="mt-4 text-center">
-            <button
-              onClick={() => navigate('/')}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 sm:px-6 rounded-lg transition-colors duration-200 text-sm sm:text-base touch-manipulation"
-            >
-              Go to Home
-            </button>
-          </div>
+          <button
+            onClick={() => navigate('/')}
+            className="btn-primary mt-6 w-full"
+          >
+            Create New Plan
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto py-4 sm:py-8 px-4 sm:px-0">
+    <div className="relative min-h-screen pb-20">
+      {/* Dynamic Background Elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-primary-500/5 rounded-full blur-[120px]"></div>
+        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-accent-500/5 rounded-full blur-[120px]"></div>
+      </div>
+
+      <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <RevisionPlan onNavigateToFocus={handleNavigateToFocus} />
       </div>
     </div>

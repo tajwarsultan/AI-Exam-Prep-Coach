@@ -1,119 +1,151 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { HiMoon, HiSun, HiMenuAlt3, HiX } from 'react-icons/hi';
+import { HiMoon, HiSun, HiMenuAlt3, HiX, HiTranslate, HiSparkles } from 'react-icons/hi';
+import { useAppContext } from '../hooks/useAppContext';
+import { motion, AnimatePresence } from 'framer-motion';
+import { DropdownMenu } from './ui';
 
 const Navbar = () => {
+    const { state, actions } = useAppContext();
+    const { language } = state;
+    const { setLanguage } = actions;
     const [isDark, setIsDark] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const location = useLocation();
+
+    const languages = [
+        { code: 'English', label: 'EN', flag: '🇺🇸' },
+        { code: 'Spanish', label: 'ES', flag: '🇪🇸' },
+        { code: 'French', label: 'FR', flag: '🇫🇷' },
+        { code: 'German', label: 'DE', flag: '🇩🇪' },
+        { code: 'Hindi', label: 'HI', flag: '🇮🇳' },
+    ];
 
     useEffect(() => {
         const handleScroll = () => {
             setIsScrolled(window.scrollY > 20);
         };
         window.addEventListener('scroll', handleScroll);
+
+        if (document.documentElement.classList.contains('dark')) {
+            setIsDark(true);
+        }
+
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
     const toggleDarkMode = () => {
-        setIsDark(!isDark);
-        document.documentElement.classList.toggle('dark');
+        const newIsDark = !isDark;
+        setIsDark(newIsDark);
+        if (newIsDark) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
     };
 
     const navLinks = [
-        { name: 'Plan', path: '/plan' },
-        { name: 'Today\'s Focus', path: '/focus' },
+        { name: 'Strategy', path: '/strategy' },
+        { name: 'Intensity', path: '/intensity' },
+        { name: 'Validation', path: '/validation' },
+        { name: 'Intelligence', path: '/intelligence' },
     ];
 
-    const isActive = (path) => location.pathname === path;
+    const currentLang = languages.find(l => l.code === language);
 
     return (
-        <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'glass py-3' : 'bg-transparent py-5'
-            }`}>
+        <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${isScrolled ? 'py-4' : 'py-6'}`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex justify-between items-center">
-                    <Link to="/" className="flex items-center gap-2 group">
-                        <div className="w-10 h-10 bg-gradient-to-tr from-primary-600 to-accent-500 rounded-xl flex items-center justify-center shadow-lg group-hover:rotate-12 transition-transform duration-300">
-                            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                            </svg>
+                <div className={`glass rounded-[2rem] px-6 py-3 flex items-center justify-between transition-all duration-500 ${isScrolled ? 'shadow-2xl border-white/20 dark:border-white/10' : 'shadow-xl border-transparent'}`}>
+                    {/* Logo */}
+                    <Link to="/" className="flex items-center gap-3 group relative">
+                        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white shadow-lg group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                            <HiSparkles className="w-6 h-6" />
                         </div>
-                        <span className="text-xl font-bold font-display tracking-tight text-surface-900 dark:text-white">
-                            Edu<span className="text-primary-600 dark:text-primary-400">Coach</span>
+                        <span className="text-xl font-black tracking-tighter text-surface-900 dark:text-white uppercase">
+                            Prep<span className="text-primary-500">Coach</span>
                         </span>
                     </Link>
 
-                    {/* Desktop Nav */}
-                    <div className="hidden md:flex items-center gap-8">
+                    {/* Desktop Navigation */}
+                    <div className="hidden md:flex items-center gap-2">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.path}
                                 to={link.path}
-                                className={`text-sm font-semibold transition-colors duration-200 ${isActive(link.path)
-                                        ? 'text-primary-600 dark:text-primary-400'
-                                        : 'text-surface-600 dark:text-surface-400 hover:text-primary-500'
+                                className={`px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-widest transition-all duration-300 ${location.pathname === link.path
+                                    ? 'bg-primary-500 text-white shadow-lg shadow-primary-500/30'
+                                    : 'text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800'
                                     }`}
                             >
                                 {link.name}
                             </Link>
                         ))}
+
+                        <div className="w-px h-6 bg-surface-200 dark:bg-surface-800 mx-2"></div>
+
+                        {/* Language Dropdown */}
+                        <DropdownMenu
+                            trigger={
+                                <button className="p-2.5 rounded-2xl bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300 hover:bg-surface-200 dark:hover:bg-surface-700 transition-all duration-200 flex items-center gap-2 outline-none">
+                                    <HiTranslate className="w-5 h-5 text-primary-500" />
+                                    <span className="text-[10px] font-black">{currentLang?.label}</span>
+                                </button>
+                            }
+                            items={languages.map(lang => ({
+                                label: lang.code,
+                                icon: <span className="text-base">{lang.flag}</span>,
+                                active: language === lang.code,
+                                onClick: () => setLanguage(lang.code)
+                            }))}
+                        />
+
                         <button
                             onClick={toggleDarkMode}
-                            className="p-2.5 rounded-xl bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300 hover:bg-surface-200 dark:hover:bg-surface-700 transition-all duration-200"
+                            className="p-2.5 rounded-2xl bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300 hover:bg-surface-200 dark:hover:bg-surface-700 transition-all duration-300 outline-none"
                         >
-                            {isDark ? <HiSun className="w-5 h-5" /> : <HiMoon className="w-5 h-5" />}
+                            {isDark ? <HiSun className="w-5 h-5 text-amber-500" /> : <HiMoon className="w-5 h-5 text-primary-500" />}
                         </button>
-                        <Link to="/" className="btn-primary py-2 text-sm">
-                            Get Started
-                        </Link>
                     </div>
 
                     {/* Mobile Menu Toggle */}
-                    <div className="flex md:hidden items-center gap-4">
-                        <button
-                            onClick={toggleDarkMode}
-                            className="p-2 rounded-lg bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300"
-                        >
-                            {isDark ? <HiSun className="w-5 h-5" /> : <HiMoon className="w-5 h-5" />}
-                        </button>
-                        <button
-                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                            className="p-2 text-surface-600 dark:text-surface-300"
-                        >
-                            {isMobileMenuOpen ? <HiX className="w-6 h-6" /> : <HiMenuAlt3 className="w-6 h-6" />}
-                        </button>
-                    </div>
+                    <button
+                        className="md:hidden p-2.5 rounded-2xl bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300 outline-none"
+                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                    >
+                        {isMobileMenuOpen ? <HiX className="w-6 h-6" /> : <HiMenuAlt3 className="w-6 h-6" />}
+                    </button>
                 </div>
             </div>
 
-            {/* Mobile Menu */}
-            {isMobileMenuOpen && (
-                <div className="md:hidden glass border-t border-surface-200 dark:border-surface-800 animate-slideIn">
-                    <div className="px-4 pt-2 pb-6 space-y-1">
-                        {navLinks.map((link) => (
-                            <Link
-                                key={link.path}
-                                to={link.path}
-                                onClick={() => setIsMobileMenuOpen(false)}
-                                className={`block px-3 py-4 rounded-xl text-base font-semibold transition-colors ${isActive(link.path)
-                                        ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400'
-                                        : 'text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800'
-                                    }`}
-                            >
-                                {link.name}
-                            </Link>
-                        ))}
-                        <Link
-                            to="/"
-                            onClick={() => setIsMobileMenuOpen(false)}
-                            className="btn-primary w-full mt-4"
-                        >
-                            Get Started
-                        </Link>
-                    </div>
-                </div>
-            )}
+            {/* Mobile Navigation */}
+            <AnimatePresence>
+                {isMobileMenuOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95, y: -20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.95, y: -20 }}
+                        className="md:hidden absolute top-full left-0 right-0 mt-4 px-4"
+                    >
+                        <div className="glass rounded-[2rem] p-6 flex flex-col gap-3 shadow-2xl border-white/20 dark:border-white/10">
+                            {navLinks.map((link) => (
+                                <Link
+                                    key={link.path}
+                                    to={link.path}
+                                    onClick={() => setIsMobileMenuOpen(false)}
+                                    className={`px-6 py-4 rounded-2xl text-sm font-black uppercase tracking-[0.2em] transition-all ${location.pathname === link.path
+                                        ? 'bg-primary-500 text-white shadow-lg'
+                                        : 'text-surface-600 dark:text-surface-400 bg-surface-50 dark:bg-white/5'
+                                        }`}
+                                >
+                                    {link.name}
+                                </Link>
+                            ))}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </nav>
     );
 };

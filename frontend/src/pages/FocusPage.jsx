@@ -1,15 +1,17 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import ChatBox from '../components/ChatBox';
 import TodaysFocus from '../components/TodaysFocus';
 import { useAppContext } from '../hooks/useAppContext';
 import { selectTopic } from '../utils/topicSelection';
-import { HiOutlineArrowLeft, HiOutlineLightningBolt, HiOutlineSparkles } from 'react-icons/hi';
+import { HiOutlineArrowLeft, HiOutlineLightningBolt, HiOutlineSparkles, HiShieldCheck, HiOutlineBadgeCheck } from 'react-icons/hi';
+import { Button, Card, Badge, GradientText } from '../components/ui';
 
 const FocusPage = () => {
   const { state, actions } = useAppContext();
-  const { revisionPlan, currentTopic, planStartDate, examDate, isAdaptiveMode } = state;
-  const { setCurrentTopic, updateRevisionPlanItem, setShowAdaptivePrompt } = actions;
+  const { revisionPlan, currentTopic, planStartDate } = state;
+  const { setCurrentTopic, updateRevisionPlanItem } = actions;
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -25,97 +27,141 @@ const FocusPage = () => {
   const handleMarkDone = () => {
     if (currentTopic) {
       const topicIndex = revisionPlan.findIndex(item => item.title === currentTopic.topic);
-
       if (topicIndex !== -1) {
         updateRevisionPlanItem(topicIndex, { completed: true });
-
-        setTimeout(() => {
-          const updatedPlan = revisionPlan.map((item, i) =>
-            i === topicIndex ? { ...item, completed: true } : item
-          );
-
-          const nextTopic = selectTopic(updatedPlan, planStartDate);
-          setCurrentTopic(nextTopic);
-        }, 100);
       }
     }
   };
 
+  const isAllCompleted = revisionPlan?.every(topic => topic.completed);
+
   if (!revisionPlan || revisionPlan.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="max-w-md w-full glass-card p-12 text-center">
-          <div className="w-16 h-16 bg-primary-100 dark:bg-primary-900/30 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl">📋</div>
-          <h2 className="text-2xl font-bold text-surface-900 dark:text-white mb-4">No Study Plan Found</h2>
-          <p className="text-surface-600 dark:text-surface-400 mb-8 leading-relaxed">
-            You need an active revision plan to start your focus session.
-          </p>
-          <button onClick={() => navigate('/')} className="btn-primary w-full">
-            Create Study Plan
-          </button>
-        </div>
+        <Card className="max-w-md w-full !p-12 text-center space-y-8">
+          <div className="w-20 h-20 bg-primary-500/10 rounded-[10px] flex items-center justify-center mx-auto text-primary-500">
+            <HiShieldCheck className="w-10 h-10" />
+          </div>
+          <div className="space-y-3">
+            <h2 className="text-3xl font-black text-surface-900 dark:text-white uppercase tracking-tighter">Plan Required</h2>
+            <p className="text-surface-600 dark:text-surface-400 font-medium leading-relaxed">
+              No active revision blueprint detected. Initialize strategy to begin intensity session.
+            </p>
+          </div>
+          <Button onClick={() => navigate('/')} className="w-full !py-4">
+            Create Strategy Hub
+          </Button>
+        </Card>
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-screen pb-20">
-      {/* Dynamic Background Elements */}
+    <div className="relative min-h-screen pb-32">
+      {/* Background Ambience */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10">
-        <div className="absolute top-1/4 left-0 w-[500px] h-[500px] bg-primary-500/5 rounded-full blur-[120px] animate-pulse-slow"></div>
-        <div className="absolute bottom-1/4 right-0 w-[500px] h-[500px] bg-accent-500/5 rounded-full blur-[120px] animate-pulse-slow"></div>
+        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-primary-500/5 rounded-full blur-[120px]" />
+        <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-accent-500/5 rounded-full blur-[120px]" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-slow-fade">
-        {/* Header Navigation */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <button
-            onClick={() => navigate('/plan')}
-            className="group flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-400 font-bold hover:text-primary-600 dark:hover:text-primary-400 transition-all shadow-sm hover:shadow-md self-start"
-          >
-            <HiOutlineArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-            Back to Dashboard
-          </button>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+        {/* Navigation Control */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="space-y-6">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate('/strategy')}
+              className="!rounded-[10px] group border-transparent hover:border-white/10"
+            >
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest">
+                <HiOutlineArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                Back to Strategy Hub
+              </div>
+            </Button>
 
-          <div className="text-right flex flex-col items-end">
-            <div className="flex items-center gap-2 text-primary-600 dark:text-primary-400 font-bold tracking-widest text-xs uppercase mb-1">
-              <HiOutlineSparkles />
-              <span>Session Mode</span>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-2 h-2 rounded-full bg-accent-500 animate-pulse" />
+                <Badge variant="accent">High Intensity Session</Badge>
+              </div>
+              <h1 className="text-5xl font-black text-surface-900 dark:text-white tracking-tighter uppercase leading-none">
+                Session <GradientText>Focus</GradientText>
+              </h1>
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-surface-900 dark:text-white">
-              Today's <span className="text-gradient">Revision Session</span>
-            </h1>
+          </div>
+
+          <div className="hidden lg:flex items-center gap-6 p-6 rounded-[10px] bg-white/40 dark:bg-white/5 border border-white/50 dark:border-white/5 shadow-xl">
+            <div className="text-right">
+              <div className="text-[10px] font-black text-surface-400 uppercase tracking-widest">System Status</div>
+              <div className="text-sm font-bold text-green-500">OPTIMIZED PERFORMANCE</div>
+            </div>
+            <div className="w-px h-10 bg-white/10" />
+            <div className="w-10 h-10 rounded-[10px] bg-primary-500/10 flex items-center justify-center text-primary-500">
+              <HiOutlineLightningBolt className="w-6 h-6" />
+            </div>
           </div>
         </div>
 
-        {/* Focus Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Main Content Area */}
-          <div className="lg:col-span-12 space-y-8">
-            <div className="glass-card overflow-hidden">
-              <div className="p-1 sm:p-2">
-                <div className="bg-white dark:bg-surface-900/40 rounded-[calc(1rem-2px)] p-6 sm:p-10">
-                  <TodaysFocus
-                    currentTopic={currentTopic}
-                    onMarkDone={handleMarkDone}
-                  />
+        {/* Layout Grid */}
+        <div className="space-y-12">
+          {isAllCompleted ? (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="max-w-4xl mx-auto"
+            >
+              <Card className="!p-16 text-center space-y-10 !bg-green-500/5 border-green-500/20 relative overflow-hidden group !rounded-[10px]">
+                <div className="absolute top-0 right-0 w-80 h-80 bg-green-500/5 rounded-full blur-[100px] -mr-40 -mt-40" />
+                <div className="w-24 h-24 bg-green-500/10 rounded-[10px] flex items-center justify-center mx-auto shadow-inner text-green-500">
+                  <HiOutlineBadgeCheck className="w-12 h-12" />
                 </div>
-              </div>
-            </div>
+                <div className="space-y-4">
+                  <h2 className="text-5xl font-black text-surface-900 dark:text-white uppercase tracking-tighter">Strategic Mission <GradientText>Accomplished</GradientText></h2>
+                  <p className="text-surface-600 dark:text-surface-400 text-xl font-medium max-w-xl mx-auto opacity-70">
+                    All intelligence modules have been successfully synchronized. Your knowledge architecture is now fully operational.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+                  <Button variant="secondary" onClick={() => navigate('/strategy')} className="!px-10 !py-4">Review Roadmap</Button>
+                  <Button onClick={() => navigate('/validation')} className="!px-10 !py-4 shadow-xl shadow-primary-500/20">
+                    Initialize Full Validation
+                  </Button>
+                </div>
+              </Card>
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <Card className="!p-1 rounded-[10px] bg-gradient-to-br from-white/20 to-transparent shadow-2xl relative overflow-hidden group">
+                <div className="absolute inset-0 bg-primary-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+                <div className="p-2">
+                  <Card className="!bg-white/90 dark:!bg-surface-950/70 backdrop-blur-3xl !rounded-[10px] !p-8 md:!p-16">
+                    <TodaysFocus
+                      currentTopic={currentTopic}
+                      onMarkDone={handleMarkDone}
+                    />
+                  </Card>
+                </div>
+              </Card>
+            </motion.div>
+          )}
 
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 px-2">
-                <div className="p-2 rounded-lg bg-accent-500/10 text-accent-500">
-                  <HiOutlineLightningBolt className="w-6 h-6" />
+          {/* AI Intelligence Deck - Only show if not all completed or if user wants to review the last one */}
+          {!isAllCompleted && (
+            <div className="space-y-8">
+              <div className="flex items-center justify-between px-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary-500 shadow-[0_0_10px_rgba(139,92,246,0.5)]" />
+                  <h2 className="text-xl font-black text-surface-900 dark:text-white uppercase tracking-tighter">AI Sub-Processor</h2>
                 </div>
-                <div>
-                  <h2 className="text-xl font-bold text-surface-900 dark:text-white leading-tight">AI Study Buddy</h2>
-                  <p className="text-xs text-surface-500 dark:text-surface-400 uppercase tracking-widest font-bold">Interactive Learning</p>
-                </div>
+                <Badge variant="surface">Contextual Engine v2</Badge>
               </div>
               <ChatBox currentTopic={currentTopic?.topic} />
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

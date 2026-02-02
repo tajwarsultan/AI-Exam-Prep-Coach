@@ -43,48 +43,56 @@ export const selectTopic = (revisionPlan, planStartDate, currentDate = new Date(
   const startDate = new Date(planStartDate);
   const today = new Date(currentDate);
   const daysDiff = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
-  
-  // If we haven't started yet (future start date)
-  if (daysDiff < 0) {
-    const firstStep = revisionPlan[0];
-    return {
-      topic: firstStep.title,
-      description: firstStep.description,
-      estimatedDuration: `${firstStep.duration_days} day${firstStep.duration_days > 1 ? 's' : ''}`,
-      deliverables: firstStep.deliverables || [],
-      completed: firstStep.completed || false
-    };
-  }
-  
-  // Calculate which step should be active today
+
+  // Find which step should be active today
   let currentDay = 0;
-  
+  let scheduledStep = null;
+
   for (let i = 0; i < revisionPlan.length; i++) {
     const step = revisionPlan[i];
     const stepEndDay = currentDay + step.duration_days - 1;
-    
-    // If today falls within this step's duration
+
     if (daysDiff >= currentDay && daysDiff <= stepEndDay) {
-      return {
-        topic: step.title,
-        description: step.description,
-        estimatedDuration: `${step.duration_days} day${step.duration_days > 1 ? 's' : ''}`,
-        deliverables: step.deliverables || [],
-        completed: step.completed || false
-      };
+      scheduledStep = step;
+      break;
     }
-    
     currentDay += step.duration_days;
   }
-  
-  // If we're past all planned days, return first incomplete
-  const pendingTopic = revisionPlan.find(step => !step.completed) || revisionPlan[revisionPlan.length - 1];
+
+  // If the scheduled step is already completed, find the next incomplete step
+  if (scheduledStep && scheduledStep.completed) {
+    const nextIncomplete = revisionPlan.find(step => !step.completed);
+    if (nextIncomplete) {
+      return {
+        topic: nextIncomplete.title,
+        description: nextIncomplete.description,
+        estimatedDuration: `${nextIncomplete.duration_days} day${nextIncomplete.duration_days > 1 ? 's' : ''}`,
+        deliverables: nextIncomplete.deliverables || [],
+        completed: nextIncomplete.completed || false
+      };
+    }
+  }
+
+  // If we have a scheduled step (and it's not completed, or it was the last one)
+  if (scheduledStep) {
+    return {
+      topic: scheduledStep.title,
+      description: scheduledStep.description,
+      estimatedDuration: `${scheduledStep.duration_days} day${scheduledStep.duration_days > 1 ? 's' : ''}`,
+      deliverables: scheduledStep.deliverables || [],
+      completed: scheduledStep.completed || false
+    };
+  }
+
+  // If we haven't reached the end of the plan but no scheduled step found (e.g. daysDiff < 0 or > total)
+  // Fallback to first incomplete or last step
+  const fallbackTopic = revisionPlan.find(step => !step.completed) || revisionPlan[revisionPlan.length - 1];
   return {
-    topic: pendingTopic.title,
-    description: pendingTopic.description,
-    estimatedDuration: `${pendingTopic.duration_days} day${pendingTopic.duration_days > 1 ? 's' : ''}`,
-    deliverables: pendingTopic.deliverables || [],
-    completed: pendingTopic.completed || false
+    topic: fallbackTopic.title,
+    description: fallbackTopic.description,
+    estimatedDuration: `${fallbackTopic.duration_days} day${fallbackTopic.duration_days > 1 ? 's' : ''}`,
+    deliverables: fallbackTopic.deliverables || [],
+    completed: fallbackTopic.completed || false
   };
 };
 

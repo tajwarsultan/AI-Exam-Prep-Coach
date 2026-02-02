@@ -152,11 +152,36 @@ async function getTodaysFocus({ syllabusText, examDate, date }) {
   return { text };
 }
 
+async function generateMockExam({ syllabus, difficulty, count, type }) {
+  const systemPrompt = readPromptFile('mockexam.prompts.txt');
+  
+  if (!systemPrompt) {
+    throw new Error('Could not load mock exam prompt file');
+  }
+
+  const system = {
+    role: 'system',
+    content: systemPrompt,
+  };
+
+  const user = {
+    role: 'user',
+    content: `Generate a mock exam for the following syllabus. Difficulty: ${difficulty}. Question count: ${count}. Type: ${type}. Syllabus:\n\n${(syllabus || '').slice(0, 4000)}.`,
+  };
+
+  const raw = await callChatCompletion([system, user], { maxTokens: 2500, temperature: 0.4 });
+  const text = raw?.choices?.[0]?.message?.content || '';
+  const parsed = safeParseJson(text);
+  if (parsed) return parsed;
+  return { text };
+}
+
 module.exports = {
   generatePlan,
   explainTopic,
   explainTopicWithContext,
   getTodaysFocus,
+  generateMockExam,
   // exported for testing
   safeParseJson,
 };

@@ -8,6 +8,7 @@ const planRoutes = require('./routes/plan.routes');
 const explainRoutes = require('./routes/explain.routes');
 const syllabusRoutes = require('./routes/syllabus.routes');
 const examRoutes = require('./routes/exam.routes');
+const mockExamRoutes = require('./routes/mockexam.routes');
 const { nowIso } = require('./utils/dateUtils');
 
 const app = express();
@@ -23,6 +24,7 @@ app.use('/generate-plan', planRoutes);
 app.use('/explain-topic', explainRoutes);
 app.use('/syllabi', syllabusRoutes);
 app.use('/exam', examRoutes);
+app.use('/mock-exam', mockExamRoutes);
 
 // 404
 app.use((req, res) => {

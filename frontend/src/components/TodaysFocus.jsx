@@ -1,5 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { HiOutlineCheckCircle, HiOutlineClock, HiOutlineBookOpen, HiOutlineSparkles, HiCheck } from 'react-icons/hi';
+import { Button, Badge, Card, GradientText } from './ui';
 
 const TodaysFocus = ({ currentTopic, onMarkDone }) => {
   const [isMarkedDone, setIsMarkedDone] = useState(false);
@@ -54,126 +56,151 @@ const TodaysFocus = ({ currentTopic, onMarkDone }) => {
 
   if (!currentTopic) {
     return (
-      <div className="text-center py-12">
-        <div className="w-20 h-20 bg-surface-100 dark:bg-surface-800 rounded-3xl flex items-center justify-center mx-auto mb-6">
-          <HiOutlineBookOpen className="w-10 h-10 text-surface-400" />
+      <div className="text-center py-20">
+        <div className="w-24 h-24 bg-surface-100 dark:bg-white/5 rounded-[10px] flex items-center justify-center mx-auto mb-8 shadow-inner">
+          <HiOutlineBookOpen className="w-12 h-12 text-surface-400" />
         </div>
-        <h2 className="text-2xl font-bold text-surface-900 dark:text-white mb-2">Rest Day or No Topic</h2>
-        <p className="text-surface-600 dark:text-surface-400 max-w-sm mx-auto">
-          Seems like there isn't a specific topic scheduled for today. Take some time to review previous lessons!
+        <h2 className="text-3xl font-black text-surface-900 dark:text-white mb-3 uppercase tracking-tighter">System Idle</h2>
+        <p className="text-surface-600 dark:text-surface-400 max-w-sm mx-auto font-medium opacity-70">
+          No specific mission parameters for this time window. Conduct a status review of previous intelligence.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-16">
       {/* Topic Header Area */}
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-8">
-        <div className="space-y-6 flex-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 text-xs font-bold uppercase tracking-widest">
-            <HiOutlineSparkles className="animate-pulse" />
-            <span>Active Goal</span>
+      <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-12">
+        <div className="space-y-8 flex-1">
+          <div className="flex items-center gap-3">
+            <Badge variant="primary">Mission Active</Badge>
+            <div className="flex items-center gap-2 text-surface-500 font-black text-[10px] uppercase tracking-widest">
+              <HiOutlineClock className="w-4 h-4 text-primary-500" />
+              <span>Est. {currentTopic.estimatedDuration}</span>
+            </div>
           </div>
 
-          <div className="space-y-4">
-            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-surface-900 dark:text-white leading-tight">
+          <div className="space-y-6">
+            <h2 className="text-5xl md:text-6xl font-black tracking-tight text-surface-900 dark:text-white leading-[1] uppercase max-w-4xl">
               {currentTopic.topic}
             </h2>
-            <p className="text-lg text-surface-600 dark:text-surface-400 leading-relaxed max-w-2xl italic">
+            <p className="text-xl text-surface-600 dark:text-surface-400 leading-relaxed max-w-2xl font-medium opacity-80 italic border-l-4 border-primary-500/20 pl-6">
               "{currentTopic.description}"
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 pt-2">
-            <div className="flex items-center gap-2 text-surface-500 dark:text-surface-400 text-sm font-medium">
-              <HiOutlineClock className="text-primary-500 w-5 h-5" />
-              <span>Est. {currentTopic.estimatedDuration}</span>
+          <div className="flex flex-wrap items-center gap-8 pt-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-[10px] bg-green-500/10 flex items-center justify-center text-green-500 shadow-inner">
+                <HiOutlineCheckCircle className="w-6 h-6" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[10px] font-black uppercase text-surface-400 tracking-widest">Objectives</span>
+                <span className="text-sm font-bold">{currentTopic.deliverables?.length || 0} Critical Milestones</span>
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-surface-500 dark:text-surface-400 text-sm font-medium">
-              <HiOutlineCheckCircle className="text-green-500 w-5 h-5" />
-              <span>{currentTopic.deliverables?.length || 0} Goals to hit</span>
-            </div>
-            <div className="flex items-center gap-2 text-surface-500 dark:text-surface-400 text-sm font-medium">
-              <span className="text-accent-500">📅</span>
-              <span>{getCurrentDate()}</span>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-[10px] bg-accent-500/10 flex items-center justify-center text-accent-500 shadow-inner">
+                <span className="text-xl">📅</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[10px] font-black uppercase text-surface-400 tracking-widest">Deployment Date</span>
+                <span className="text-sm font-bold uppercase">{getCurrentDate()}</span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Circular Progress (Desktop Only) */}
-        <div className="hidden md:flex flex-col items-center gap-3 glass-card p-6 bg-surface-50/50 dark:bg-surface-800/30">
-          <div className="relative w-24 h-24">
+        {/* Circular Progress */}
+        <div className="hidden xl:flex flex-col items-center gap-4 p-10 rounded-[10px] glass bg-surface-50/50 dark:bg-white/5 border-white/20 dark:border-white/5 shadow-2xl">
+          <div className="relative w-32 h-32">
             <svg className="w-full h-full transform -rotate-90">
-              <circle cx="48" cy="48" r="40" stroke="currentColor" strokeWidth="6" fill="transparent" className="text-surface-200 dark:text-surface-700" />
-              <circle cx="48" cy="48" r="40" stroke="currentColor" strokeWidth="6" fill="transparent" className="text-primary-500 transition-all duration-500" strokeDasharray={251.2} strokeDashoffset={251.2 - (251.2 * progress) / 100} />
+              <circle cx="64" cy="64" r="56" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-surface-200 dark:text-white/5" />
+              <circle cx="64" cy="64" r="56" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-primary-500 transition-all duration-1000 ease-out" strokeDasharray={351.8} strokeDashoffset={351.8 - (351.8 * progress) / 100} strokeLinecap="round" />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-xl font-bold text-surface-900 dark:text-white leading-none">{progress}%</span>
+              <span className="text-3xl font-black text-surface-900 dark:text-white leading-none">{progress}%</span>
+              <span className="text-[8px] font-black uppercase tracking-[0.2em] text-surface-400 mt-2">Mastery</span>
             </div>
           </div>
-          <p className="text-[10px] font-bold uppercase tracking-tighter text-surface-500">Session Goal</p>
         </div>
       </div>
 
       {/* Checklist Section */}
-      <div className="space-y-6">
-        <h3 className="text-xl font-bold text-surface-900 dark:text-white px-2">Key Deliverables</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="space-y-8">
+        <div className="flex items-center gap-3">
+          <div className="w-1.5 h-1.5 rounded-full bg-primary-500" />
+          <h3 className="text-lg font-black text-surface-900 dark:text-white uppercase tracking-widest">Procedural Milestones</h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {currentTopic.deliverables?.map((deliverable, idx) => (
             <div
               key={idx}
               onClick={() => handleDeliverableCheck(idx)}
-              className={`group flex items-start gap-4 p-5 rounded-2xl border transition-all cursor-pointer ${checkedDeliverables[idx]
-                  ? 'bg-green-50/50 dark:bg-green-900/10 border-green-200 dark:border-green-800/50 opacity-100'
-                  : 'bg-white dark:bg-surface-800 border-surface-200 dark:border-surface-700 hover:border-primary-500/30'
+              className={`group flex items-center gap-6 p-8 rounded-[10px] border-2 transition-all duration-500 cursor-pointer relative overflow-hidden ${checkedDeliverables[idx]
+                ? 'bg-green-500/5 dark:bg-green-500/10 border-green-500/30'
+                : 'bg-white dark:bg-white/5 border-white/10 dark:border-white/5 hover:border-primary-500/20'
                 }`}
             >
-              <div className={`mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center transition-all ${checkedDeliverables[idx]
-                  ? 'bg-green-500 text-white'
-                  : 'bg-surface-100 dark:bg-surface-700 text-transparent'
+              <div className={`flex-shrink-0 w-10 h-10 rounded-[10px] flex items-center justify-center transition-all duration-500 shadow-inner ${checkedDeliverables[idx]
+                ? 'bg-green-500 text-white rotate-12'
+                : 'bg-surface-100 dark:bg-white/5 text-transparent'
                 }`}>
-                <HiCheck className="w-4 h-4" />
+                <HiCheck className="w-6 h-6" />
               </div>
-              <span className={`text-sm font-medium transition-all ${checkedDeliverables[idx]
-                  ? 'text-surface-500 line-through'
-                  : 'text-surface-700 dark:text-surface-300'
+              <span className={`text-base font-bold transition-all duration-500 ${checkedDeliverables[idx]
+                ? 'text-surface-400 dark:text-white/30 line-through'
+                : 'text-surface-700 dark:text-white'
                 }`}>
                 {deliverable}
               </span>
+
+              {checkedDeliverables[idx] && (
+                <div className="absolute top-0 right-0 p-3">
+                  <div className="w-2 h-2 rounded-full bg-green-500 animate-ping" />
+                </div>
+              )}
             </div>
           ))}
         </div>
       </div>
 
       {/* Completion Button */}
-      <div className="pt-8 flex flex-col items-center gap-6">
-        <button
+      <div className="pt-12 flex flex-col items-center gap-8 border-t border-white/5">
+        <Button
+          variant={isMarkedDone || currentTopic?.completed ? 'secondary' : 'primary'}
           onClick={handleMarkDone}
           disabled={isMarkedDone || currentTopic?.completed}
-          className={`btn-primary w-full sm:w-auto px-12 py-5 text-lg flex items-center justify-center gap-3 ${(isMarkedDone || currentTopic?.completed)
-              ? 'bg-green-500 hover:bg-green-600 shadow-green-500/20'
-              : ''
-            }`}
+          size="lg"
+          className={`!rounded-[10px] !px-20 !py-6 shadow-2xl relative overflow-hidden group ${isMarkedDone || currentTopic?.completed ? '!bg-green-500/20 !text-green-500 !border-green-500/20' : ''}`}
         >
-          {isMarkedDone || currentTopic?.completed ? (
-            <>
-              <HiOutlineCheckCircle className="w-6 h-6 animate-pulse" />
-              Topic Mastered
-            </>
-          ) : (
-            <>
-              Complete This Session
-              <HiOutlineCheckCircle className="w-6 h-6" />
-            </>
-          )}
-        </button>
+          <div className="relative flex items-center justify-center gap-4">
+            {isMarkedDone || currentTopic?.completed ? (
+              <>
+                <HiOutlineCheckCircle className="w-8 h-8" />
+                <span className="text-xl font-black uppercase tracking-tighter">Topic Synchronized</span>
+              </>
+            ) : (
+              <>
+                <span className="text-xl font-black uppercase tracking-tighter">Finalize Intelligence Cycle</span>
+                <HiOutlineCheckCircle className="w-8 h-8 group-hover:scale-110 transition-transform" />
+              </>
+            )}
+          </div>
+        </Button>
 
         {isMarkedDone && (
-          <div className="animate-fadeIn text-center">
-            <p className="text-green-600 dark:text-green-400 font-bold mb-1 italic">"Expertise is not a gift, it's a habit."</p>
-            <p className="text-xs text-surface-500 uppercase tracking-widest font-bold">Session Successfully Recorded</p>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center space-y-2"
+          >
+            <p className="text-green-500 font-black tracking-widest uppercase text-[10px]">Session Finalized Successfully</p>
+            <p className="text-xl font-black text-surface-900 dark:text-white leading-tight uppercase tracking-widest opacity-40 italic">
+              "Precision is the only metric that matters."
+            </p>
+          </motion.div>
         )}
       </div>
     </div>

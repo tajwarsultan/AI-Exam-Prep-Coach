@@ -2,12 +2,15 @@ import PropTypes from 'prop-types';
 import { useCallback, useMemo } from 'react';
 import { HiLightningBolt } from 'react-icons/hi';
 import { isFormValid, validateExamDate, validateSyllabus } from '../utils/validation';
+import { Button, TextArea, Input, DateRangePicker } from './ui';
 
 const SyllabusInput = ({
   syllabus,
   examDate,
+  planStartDate,
   onSyllabusChange,
   onExamDateChange,
+  onPlanStartDateChange,
   onSubmit,
   isLoading = false,
 }) => {
@@ -29,97 +32,81 @@ const SyllabusInput = ({
     onSyllabusChange(e.target.value);
   }, [onSyllabusChange]);
 
-  const handleExamDateChange = useCallback((e) => {
-    onExamDateChange(e.target.value);
-  }, [onExamDateChange]);
+  const dateRange = useMemo(() => ({
+    from: planStartDate ? new Date(planStartDate) : new Date(),
+    to: examDate ? new Date(examDate) : undefined
+  }), [planStartDate, examDate]);
 
-  const minDate = useMemo(() => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    return tomorrow.toISOString().split('T')[0];
-  }, []);
+  const handleRangeChange = useCallback((range) => {
+    if (range?.from) {
+      onPlanStartDateChange(range.from.toISOString().split('T')[0]);
+    }
+    if (range?.to) {
+      onExamDateChange(range.to.toISOString().split('T')[0]);
+    }
+  }, [onPlanStartDateChange, onExamDateChange]);
 
   return (
     <div className="w-full max-w-3xl mx-auto">
-      <form onSubmit={handleSubmit} className="space-y-10">
-        <div className="space-y-4">
-          <label
-            htmlFor="syllabus"
-            className="block text-sm font-bold text-surface-900 dark:text-surface-100 uppercase tracking-wider"
-          >
-            Syllabus Content <span className="text-primary-500">*</span>
-          </label>
-          <div className="relative group">
-            <textarea
-              id="syllabus"
-              name="syllabus"
-              value={syllabus}
-              onChange={handleSyllabusChange}
-              placeholder="Paste your syllabus, topic list, or course objectives here..."
-              rows={8}
-              className={`
-                input-field resize-none text-base sm:text-lg
-                ${showSyllabusError ? 'border-red-400 ring-4 ring-red-400/10' : ''}
-              `}
-              disabled={isLoading}
-            />
-            <div className="absolute right-3 bottom-3 text-xs text-surface-400 pointer-events-none bg-white/50 dark:bg-surface-900/50 backdrop-blur-sm px-2 py-1 rounded">
-              markdown supported
-            </div>
+      <form onSubmit={handleSubmit} className="space-y-12">
+        <div className="relative group">
+          <TextArea
+            label="Strategic Payload (Syllabus Content)"
+            id="syllabus"
+            name="syllabus"
+            value={syllabus}
+            onChange={handleSyllabusChange}
+            placeholder="Paste your syllabus, topic list, or course objectives here..."
+            disabled={isLoading}
+            className={showSyllabusError ? 'border-red-400 focus:ring-red-400/10' : ''}
+          />
+          <div className="absolute right-4 bottom-4 text-[9px] font-black uppercase tracking-widest text-surface-400 pointer-events-none opacity-50">
+            AI Context Optimized
           </div>
           {showSyllabusError && (
-            <p className="text-sm font-medium text-red-500 animate-fadeIn">Please enter your syllabus content to proceed.</p>
+            <p className="mt-3 text-xs font-bold text-red-500 animate-fadeIn">Incomplete syllabus data.</p>
           )}
         </div>
 
-        <div className="space-y-4">
-          <label
-            htmlFor="examDate"
-            className="block text-sm font-bold text-surface-900 dark:text-surface-100 uppercase tracking-wider"
-          >
-            Target Exam Date <span className="text-primary-500">*</span>
-          </label>
-          <div className="relative group">
-            <input
-              type="date"
-              id="examDate"
-              name="examDate"
-              value={examDate}
-              onChange={handleExamDateChange}
-              min={minDate}
-              className={`
-                input-field text-base sm:text-lg cursor-pointer
-                ${showExamDateError ? 'border-red-400 ring-4 ring-red-400/10' : ''}
-              `}
-              disabled={isLoading}
-            />
-          </div>
+        <div className="relative group p-10 rounded-[10px] bg-white/40 dark:bg-white/5 border border-white/50 dark:border-white/5 shadow-2xl backdrop-blur-3xl transition-all duration-500 hover:border-primary-500/20">
+          <DateRangePicker
+            label="Tactical Operational Window"
+            range={dateRange}
+            onChange={handleRangeChange}
+            disabled={isLoading}
+          />
+
           {showExamDateError && (
-            <p className="text-sm font-medium text-red-500 animate-fadeIn">Please select a valid future date for your exam.</p>
+            <div className="mt-6 flex items-center gap-3 p-4 rounded-[10px] bg-red-500/10 border border-red-500/20 text-red-500 animate-fadeIn">
+              <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+              <p className="text-[10px] font-black uppercase tracking-widest leading-none">Temporal Error: Invalid Mission Timeline</p>
+            </div>
           )}
+
+          <div className="absolute -top-3 -right-3 text-[8px] font-black uppercase tracking-widest text-white px-4 py-2 bg-primary-500 rounded-full shadow-lg shadow-primary-500/40">
+            Range Configured
+          </div>
         </div>
 
-        <div className="pt-6">
-          <button
+        <div className="pt-4 flex flex-col items-center gap-6">
+          <Button
+            variant="primary"
             type="submit"
-            disabled={!isFormValidState || isLoading}
-            className={`btn-primary w-full py-5 text-lg shadow-xl ${!isFormValidState || isLoading ? 'opacity-50 cursor-not-allowed grayscale' : ''}`}
+            size="lg"
+            isLoading={isLoading}
+            disabled={!isFormValidState}
+            className="w-full !rounded-[10px] shadow-2xl shadow-primary-500/20"
           >
-            {isLoading ? (
-              <>
-                <div className="w-6 h-6 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
-                <span>Crafting Your Plan...</span>
-              </>
-            ) : (
-              <>
-                <HiLightningBolt className="w-6 h-6" />
-                <span>Generate My Revision Plan</span>
-              </>
-            )}
-          </button>
-          <p className="mt-4 text-center text-sm text-surface-500 dark:text-surface-400">
-            {isFormValidState ? 'Your personalized plan will be ready in seconds.' : 'Please complete the form to unlock your study plan.'}
-          </p>
+            <div className="flex items-center justify-center gap-3">
+              <HiLightningBolt className="w-6 h-6" />
+              <span>Initialize AI Strategy Generation</span>
+            </div>
+          </Button>
+
+          <div className="flex items-center gap-4 text-xs font-black uppercase tracking-[0.2em] text-surface-500">
+            <div className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse" />
+            {isFormValidState ? 'System Ready' : 'Awaiting Input Parameters'}
+          </div>
         </div>
       </form>
     </div>
@@ -130,8 +117,10 @@ const SyllabusInput = ({
 SyllabusInput.propTypes = {
   syllabus: PropTypes.string.isRequired,
   examDate: PropTypes.string.isRequired,
+  planStartDate: PropTypes.string,
   onSyllabusChange: PropTypes.func.isRequired,
   onExamDateChange: PropTypes.func.isRequired,
+  onPlanStartDateChange: PropTypes.func.isRequired,
   onSubmit: PropTypes.func.isRequired,
   isLoading: PropTypes.bool,
 };

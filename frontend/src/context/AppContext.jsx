@@ -1,104 +1,60 @@
 import PropTypes from 'prop-types';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { AppContext, initialState } from '../hooks/useAppContext';
 
 const AppProvider = ({ children }) => {
-  const [state, setState] = useState(initialState);
+  const [state, setState] = useState(() => {
+    const saved = localStorage.getItem('ai_prep_coach_state');
+    return saved ? JSON.parse(saved) : initialState;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('ai_prep_coach_state', JSON.stringify(state));
+  }, [state]);
 
   const actions = {
+    // ... existing actions ...
     setSyllabus: useCallback((syllabus) => {
-      if (typeof syllabus !== 'string') {
-        console.warn('setSyllabus: Expected string, received:', typeof syllabus);
-        return;
-      }
       setState(prev => ({ ...prev, syllabus, error: null }));
     }, []),
 
     setExamDate: useCallback((examDate) => {
-      if (typeof examDate !== 'string') {
-        console.warn('setExamDate: Expected string, received:', typeof examDate);
-        return;
-      }
       setState(prev => ({ ...prev, examDate, error: null }));
     }, []),
 
+    setPlanStartDate: useCallback((planStartDate) => {
+      setState(prev => ({ ...prev, planStartDate, error: null }));
+    }, []),
+
     setRevisionPlan: useCallback((plan) => {
-      if (!Array.isArray(plan)) {
-        console.warn('setRevisionPlan: Expected array, received:', typeof plan);
-        return;
-      }
-      setState(prev => ({ 
-        ...prev, 
-        revisionPlan: [...plan],
-        error: null 
-      }));
+      setState(prev => ({ ...prev, revisionPlan: [...plan], error: null }));
     }, []),
 
     setTimeline: useCallback((timeline) => {
-      if (typeof timeline !== 'string') {
-        console.warn('setTimeline: Expected string, received:', typeof timeline);
-        return;
-      }
       setState(prev => ({ ...prev, timeline, error: null }));
     }, []),
 
     setResources: useCallback((resources) => {
-      if (!Array.isArray(resources)) {
-        console.warn('setResources: Expected array, received:', typeof resources);
-        return;
-      }
-      setState(prev => ({ 
-        ...prev, 
-        resources: [...resources],
-        error: null 
-      }));
+      setState(prev => ({ ...prev, resources: [...resources], error: null }));
     }, []),
 
     setStudyTips: useCallback((studyTips) => {
-      if (!Array.isArray(studyTips)) {
-        console.warn('setStudyTips: Expected array, received:', typeof studyTips);
-        return;
-      }
-      setState(prev => ({ 
-        ...prev, 
-        studyTips: [...studyTips],
-        error: null 
-      }));
+      setState(prev => ({ ...prev, studyTips: [...studyTips], error: null }));
     }, []),
 
     setCurrentTopic: useCallback((topic) => {
-      if (topic !== null && typeof topic !== 'object') {
-        console.warn('setCurrentTopic: Expected object or null, received:', typeof topic);
-        return;
-      }
-      setState(prev => ({ 
-        ...prev, 
-        currentTopic: topic ? { ...topic } : null,
-        error: null 
-      }));
+      setState(prev => ({ ...prev, currentTopic: topic ? { ...topic } : null, error: null }));
     }, []),
 
     setExplanation: useCallback((explanation) => {
-      if (typeof explanation !== 'string') {
-        console.warn('setExplanation: Expected string, received:', typeof explanation);
-        return;
-      }
       setState(prev => ({ ...prev, explanation, error: null }));
     }, []),
 
     setLoading: useCallback((isLoading) => {
-      if (typeof isLoading !== 'boolean') {
-        console.warn('setLoading: Expected boolean, received:', typeof isLoading);
-        return;
-      }
       setState(prev => ({ ...prev, isLoading }));
     }, []),
 
     setError: useCallback((error) => {
-      if (error !== null && typeof error !== 'string') {
-        console.warn('setError: Expected string or null, received:', typeof error);
-        return;
-      }
       setState(prev => ({ ...prev, error, isLoading: false }));
     }, []),
 
@@ -108,55 +64,42 @@ const AppProvider = ({ children }) => {
 
     resetState: useCallback(() => {
       setState(initialState);
+      localStorage.removeItem('ai_prep_coach_state');
     }, []),
 
     updateState: useCallback((updates) => {
-      if (typeof updates !== 'object' || updates === null) {
-        console.warn('updateState: Expected object, received:', typeof updates);
-        return;
-      }
       setState(prev => ({ ...prev, ...updates }));
     }, []),
 
     updateRevisionPlanItem: useCallback((index, updates) => {
-      if (typeof index !== 'number' || typeof updates !== 'object') {
-        console.warn('updateRevisionPlanItem: Expected number and object, received:', typeof index, typeof updates);
-        return;
-      }
       setState(prev => ({
         ...prev,
-        revisionPlan: prev.revisionPlan.map((item, i) => 
-          i === index ? { ...item, ...updates } : item
-        )
+        revisionPlan: prev.revisionPlan.map((item, i) => {
+          if (i === index) {
+            const newItem = { ...item, ...updates };
+            if (updates.completed && !item.completed) {
+              newItem.completedAt = new Date().toISOString();
+            }
+            return newItem;
+          }
+          return item;
+        })
       }));
     }, []),
 
-    // Adaptive scheduling actions
     setOriginalPlan: useCallback((plan) => {
-      if (!Array.isArray(plan)) {
-        console.warn('setOriginalPlan: Expected array, received:', typeof plan);
-        return;
-      }
-      setState(prev => ({ 
-        ...prev, 
+      setState(prev => ({
+        ...prev,
         originalPlan: [...plan],
         planStartDate: new Date().toISOString().split('T')[0]
       }));
     }, []),
 
     setAdaptiveMode: useCallback((isAdaptive) => {
-      if (typeof isAdaptive !== 'boolean') {
-        console.warn('setAdaptiveMode: Expected boolean, received:', typeof isAdaptive);
-        return;
-      }
       setState(prev => ({ ...prev, isAdaptiveMode: isAdaptive }));
     }, []),
 
     setShowAdaptivePrompt: useCallback((show) => {
-      if (typeof show !== 'boolean') {
-        console.warn('setShowAdaptivePrompt: Expected boolean, received:', typeof show);
-        return;
-      }
       setState(prev => ({ ...prev, showAdaptivePrompt: show }));
     }, []),
 
@@ -171,12 +114,13 @@ const AppProvider = ({ children }) => {
         showAdaptivePrompt: false
       }));
     }, []),
+
+    setLanguage: useCallback((language) => {
+      setState(prev => ({ ...prev, language }));
+    }, []),
   };
 
-  const contextValue = {
-    state,
-    actions,
-  };
+  const contextValue = { state, actions };
 
   return (
     <AppContext.Provider value={contextValue}>

@@ -16,6 +16,7 @@ const initialState = {
   planStartDate: null,
   isAdaptiveMode: false,
   showAdaptivePrompt: false,
+  language: 'English',
 };
 
 const AppContext = createContext(null);

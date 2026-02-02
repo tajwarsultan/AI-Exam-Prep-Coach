@@ -6,7 +6,7 @@ import { generateAdaptivePlan } from '../utils/api';
 
 const AdaptiveSchedulingPrompt = ({ onClose }) => {
   const { state, actions } = useAppContext();
-  const { revisionPlan, planStartDate, examDate } = state;
+  const { revisionPlan, planStartDate, examDate, language } = state;
   const { setLoading, setError, replaceWithAdaptivePlan, clearError } = actions;
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -28,7 +28,8 @@ const AdaptiveSchedulingPrompt = ({ onClose }) => {
         revisionPlan,
         completedTopics,
         adaptiveInfo.daysUntilExam,
-        examDate
+        examDate,
+        language
       );
 
       if (response.success) {
@@ -50,10 +51,10 @@ const AdaptiveSchedulingPrompt = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6">
+      <div className="bg-white rounded-[10px] shadow-2xl max-w-md w-full p-6">
         {/* Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
+          <div className="w-12 h-12 bg-orange-100 rounded-[10px] flex items-center justify-center">
             <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
             </svg>
@@ -65,7 +66,7 @@ const AdaptiveSchedulingPrompt = ({ onClose }) => {
         </div>
 
         {/* Progress Info */}
-        <div className="bg-orange-50 rounded-lg p-4 mb-4">
+        <div className="bg-orange-50 rounded-[10px] p-4 mb-4">
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <span className="text-gray-600">Expected Progress:</span>
@@ -96,14 +97,14 @@ const AdaptiveSchedulingPrompt = ({ onClose }) => {
           <button
             onClick={onClose}
             disabled={isGenerating}
-            className="flex-1 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors disabled:opacity-50"
+            className="flex-1 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-[10px] transition-colors disabled:opacity-50"
           >
             Keep Current Plan
           </button>
           <button
             onClick={handleGenerateAdaptivePlan}
             disabled={isGenerating}
-            className="flex-1 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+            className="flex-1 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-[10px] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isGenerating ? (
               <>

@@ -1,20 +1,31 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&display=swap');
+@import 'react-day-picker/dist/style.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --rdp-cell-size: 40px;
+  --rdp-accent-color: #8b5cf6;
+  --rdp-accent-color-foreground: #ffffff;
+  --rdp-outline: 2px solid var(--rdp-accent-color);
+  --rdp-outline-selected: 2px solid var(--rdp-accent-color);
+}
+
 @layer base {
   :root {
-    --glass-background: rgba(255, 255, 255, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.3);
-    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    --glass-background: rgba(255, 255, 255, 0.45);
+    --glass-border: rgba(255, 255, 255, 0.5);
+    --glass-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05);
+    --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
   }
 
   .dark {
-    --glass-background: rgba(15, 23, 42, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    --glass-background: rgba(15, 23, 42, 0.45);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.5);
+    --primary-gradient: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
   }
 
   html {
@@ -23,17 +34,20 @@
   }
 
   body {
-    @apply font-sans antialiased transition-colors duration-300;
+    @apply font-sans antialiased transition-colors duration-500;
     color: theme('colors.surface.900');
     background-color: theme('colors.surface.50');
+    background-image: radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+      radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
+      radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
+    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
   }
 
   .dark body {
     color: theme('colors.surface.50');
-    background-color: theme('colors.surface.950');
+    background-color: #020617;
   }
 
   h1,
@@ -42,62 +56,68 @@
   h4,
   h5,
   h6 {
-    font-family: theme('fontFamily.display');
-    @apply tracking-tight;
+    font-family: 'Outfit', sans-serif;
+    @apply tracking-tight font-bold;
   }
 }
-
 
 @layer components {
   .glass {
     background: var(--glass-background);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow);
   }
 
   .glass-card {
-    @apply glass rounded-2xl transition-all duration-300 hover:shadow-2xl hover:-translate-y-1;
+    @apply glass rounded-[10px] transition-all duration-500;
+  }
+
+  .glass-card:hover {
+    box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.15);
+  }
+
+  .dark .glass-card:hover {
+    box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.4);
+  }
+
+  .glass-card-sm {
+    @apply glass rounded-[10px] transition-all duration-300;
   }
 
   .btn-primary {
-    @apply px-6 py-3 rounded-xl text-white font-semibold transition-all duration-200 flex items-center justify-center gap-2;
-    background-image: linear-gradient(to right, theme('colors.primary.600'), theme('colors.primary.500'));
-    box-shadow: 0 10px 15px -3px theme('colors.primary.500 / 30%');
+    @apply relative px-8 py-4 rounded-[10px] text-white font-bold transition-all duration-300 overflow-hidden flex items-center justify-center gap-2;
+    background: var(--primary-gradient);
+    box-shadow: 0 10px 25px -10px rgba(99, 102, 241, 0.4);
+  }
+
+  .btn-primary::before {
+    content: '';
+    @apply absolute inset-0 opacity-0 transition-opacity duration-300;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
   }
 
   .btn-primary:hover {
-    @apply scale-[1.02];
-    box-shadow: 0 20px 25px -5px theme('colors.primary.500 / 50%');
+    @apply -translate-y-0.5;
+    box-shadow: 0 15px 30px -10px rgba(99, 102, 241, 0.6);
+  }
+
+  .btn-primary:hover::before {
+    @apply opacity-100;
   }
 
   .btn-primary:active {
-    @apply scale-[0.98];
-  }
-
-  .btn-secondary {
-    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center gap-2;
-    background-color: theme('colors.white');
-    color: theme('colors.surface.900');
-    border: 1px solid theme('colors.surface.200');
-  }
-
-  .dark .btn-secondary {
-    background-color: theme('colors.surface.800');
-    color: theme('colors.surface.100');
-    border-color: theme('colors.surface.700');
+    @apply translate-y-0 scale-[0.98];
   }
 
   .input-field {
-    @apply w-full px-4 py-3 rounded-xl outline-none transition-all duration-200;
-    background-color: theme('colors.white / 50%');
-    border: 1px solid theme('colors.surface.200');
+    @apply w-full px-6 py-4 rounded-[10px] outline-none transition-all duration-300 glass border-surface-200 dark:border-surface-800;
+    background-color: rgba(255, 255, 255, 0.05);
   }
 
-  .dark .input-field {
-    background-color: theme('colors.surface.900 / 50%');
-    border-color: theme('colors.surface.700');
+  .input-field:focus {
+    @apply border-primary-500 ring-4 ring-primary-500/10;
   }
 }
 
@@ -114,6 +134,35 @@
 
   .animate-slow-fade {
     animation: fadeIn 1s ease-out;
+  }
+}
+
+.scanline {
+  position: relative;
+  overflow: hidden;
+}
+
+.scanline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom,
+      transparent 0%,
+      rgba(139, 92, 246, 0.05) 50%,
+      transparent 100%);
+  height: 100%;
+  width: 100%;
+  animation: scanline 10s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+
+  100% {
+    transform: translateY(100%);
   }
 }
 
@@ -193,7 +242,7 @@
 }
 
 .markdown-body blockquote {
-  @apply border-l-4 border-primary-500 pl-4 py-1 my-4 bg-surface-50 dark:bg-surface-800/50 rounded-r-lg italic;
+  @apply border-l-4 border-primary-500 pl-4 py-1 my-4 bg-surface-50 dark:bg-surface-800/50 rounded-r-[10px] italic;
 }
 
 .markdown-body code {
@@ -201,7 +250,7 @@
 }
 
 .markdown-body pre {
-  @apply bg-surface-900 text-surface-50 p-4 rounded-xl overflow-x-auto mb-4;
+  @apply bg-surface-900 text-surface-50 p-4 rounded-[10px] overflow-x-auto mb-4;
 }
 
 .markdown-body pre code {

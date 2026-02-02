@@ -33,7 +33,7 @@ const ErrorMessage = ({
 
   return (
     <div
-      className={`glass border rounded-2xl p-4 flex items-start gap-4 shadow-xl ${theme.bg} ${theme.border} ${className} animate-slideIn`}
+      className={`glass border rounded-[10px] p-4 flex items-start gap-4 shadow-xl ${theme.bg} ${theme.border} ${className} animate-slideIn`}
       role="alert"
     >
       <div className="flex-shrink-0 mt-0.5">
@@ -45,7 +45,7 @@ const ErrorMessage = ({
       {onDismiss && (
         <button
           onClick={onDismiss}
-          className="flex-shrink-0 text-surface-400 hover:text-surface-900 dark:hover:text-white transition-all p-1.5 rounded-xl hover:bg-white/40 dark:hover:bg-white/10"
+          className="flex-shrink-0 text-surface-400 hover:text-surface-900 dark:hover:text-white transition-all p-1.5 rounded-[10px] hover:bg-white/40 dark:hover:bg-white/10"
           aria-label="Dismiss"
         >
           <HiX className="w-4 h-4" />
